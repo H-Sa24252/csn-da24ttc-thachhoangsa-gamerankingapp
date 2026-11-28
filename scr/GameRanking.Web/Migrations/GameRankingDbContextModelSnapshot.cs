@@ -26,35 +26,44 @@ namespace GameRanking.Web.Migrations
                 {
                     b.Property<int>("MatchId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("MaTranDau");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MatchId"));
 
                     b.Property<int>("LoserPlayerId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("MaNguoiThua");
 
                     b.Property<DateTime>("PlayedAtUtc")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasColumnName("ThoiDiemDauUtc");
 
                     b.Property<Guid?>("RequestId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("MaYeuCau");
 
                     b.Property<int>("WinnerPlayerId")
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("MaNguoiThang");
 
-                    b.HasKey("MatchId");
+                    b.HasKey("MatchId")
+                        .HasName("PK_Matches");
 
                     b.HasIndex("RequestId")
                         .IsUnique()
-                        .HasFilter("[RequestId] IS NOT NULL");
+                        .HasDatabaseName("IX_Matches_RequestId")
+                        .HasFilter("[MaYeuCau] IS NOT NULL");
 
-                    b.HasIndex("LoserPlayerId", "PlayedAtUtc");
+                    b.HasIndex("LoserPlayerId", "PlayedAtUtc")
+                        .HasDatabaseName("IX_Matches_LoserPlayerId_PlayedAtUtc");
 
-                    b.HasIndex("WinnerPlayerId", "PlayedAtUtc");
+                    b.HasIndex("WinnerPlayerId", "PlayedAtUtc")
+                        .HasDatabaseName("IX_Matches_WinnerPlayerId_PlayedAtUtc");
 
-                    b.ToTable("Matches", null, t =>
+                    b.ToTable("TranDau", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Matches_DistinctPlayers", "[WinnerPlayerId] <> [LoserPlayerId]");
+                            t.HasCheckConstraint("CK_Matches_DistinctPlayers", "[MaNguoiThang] <> [MaNguoiThua]");
                         });
                 });
 
@@ -62,61 +71,73 @@ namespace GameRanking.Web.Migrations
                 {
                     b.Property<int>("PlayerId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("int")
+                        .HasColumnName("MaNguoiChoi");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PlayerId"));
 
                     b.Property<string>("DisplayName")
                         .IsRequired()
                         .HasMaxLength(80)
-                        .HasColumnType("nvarchar(80)");
+                        .HasColumnType("nvarchar(80)")
+                        .HasColumnName("TenHienThi");
 
                     b.Property<DateTime>("ExpReachedAtUtc")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasColumnName("ThoiDiemDatKinhNghiemUtc");
 
                     b.Property<int>("Losses")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .HasDefaultValue(0);
+                        .HasDefaultValue(0)
+                        .HasColumnName("SoTranThua");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
+                        .HasColumnType("rowversion")
+                        .HasColumnName("PhienBanDong");
 
                     b.Property<DateTime>("ScoreReachedAtUtc")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("datetime2")
+                        .HasColumnName("ThoiDiemDatDiemUtc");
 
                     b.Property<int>("TotalExp")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .HasDefaultValue(0);
+                        .HasDefaultValue(0)
+                        .HasColumnName("TongKinhNghiem");
 
                     b.Property<int>("TotalScore")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .HasDefaultValue(0);
+                        .HasDefaultValue(0)
+                        .HasColumnName("TongDiem");
 
                     b.Property<string>("UserId")
-                        .HasColumnType("nvarchar(450)");
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnName("MaTaiKhoan");
 
                     b.Property<int>("Wins")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .HasDefaultValue(0);
+                        .HasDefaultValue(0)
+                        .HasColumnName("SoTranThang");
 
-                    b.HasKey("PlayerId");
+                    b.HasKey("PlayerId")
+                        .HasName("PK_Players");
 
                     b.HasIndex("UserId")
                         .IsUnique()
-                        .HasFilter("[UserId] IS NOT NULL");
+                        .HasDatabaseName("IX_Players_UserId")
+                        .HasFilter("[MaTaiKhoan] IS NOT NULL");
 
-                    b.ToTable("Players", null, t =>
+                    b.ToTable("NguoiChoi", null, t =>
                         {
-                            t.HasCheckConstraint("CK_Players_DisplayName", "LEN(TRIM([DisplayName])) > 0");
+                            t.HasCheckConstraint("CK_Players_DisplayName", "LEN(TRIM([TenHienThi])) > 0");
 
-                            t.HasCheckConstraint("CK_Players_Stats", "[TotalScore] >= 0 AND [TotalExp] >= 0 AND [Wins] >= 0 AND [Losses] >= 0");
+                            t.HasCheckConstraint("CK_Players_Stats", "[TongDiem] >= 0 AND [TongKinhNghiem] >= 0 AND [SoTranThang] >= 0 AND [SoTranThua] >= 0");
                         });
                 });
 
@@ -263,13 +284,15 @@ namespace GameRanking.Web.Migrations
                         .WithMany()
                         .HasForeignKey("LoserPlayerId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("FK_Matches_Players_LoserPlayerId");
 
                     b.HasOne("GameRanking.Web.Models.Player", null)
                         .WithMany()
                         .HasForeignKey("WinnerPlayerId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("FK_Matches_Players_WinnerPlayerId");
                 });
 
             modelBuilder.Entity("GameRanking.Web.Models.Player", b =>
@@ -277,7 +300,8 @@ namespace GameRanking.Web.Migrations
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
                         .WithOne()
                         .HasForeignKey("GameRanking.Web.Models.Player", "UserId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_Players_AspNetUsers_UserId");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>

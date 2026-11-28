@@ -9,8 +9,8 @@ public static class DemoPlayers
     public static async Task SeedAsync(GameRankingDbContext db)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
-        // An update lock prevents two starters from both deciding to seed an empty table.
-        if (!await db.Players.FromSqlRaw("SELECT * FROM dbo.Players WITH (UPDLOCK, HOLDLOCK)").AnyAsync())
+        // Khóa cập nhật ngăn hai tiến trình cùng thấy bảng rỗng và cùng thêm dữ liệu mẫu.
+        if (!await db.Players.FromSqlRaw("SELECT * FROM dbo.NguoiChoi WITH (UPDLOCK, HOLDLOCK)").AnyAsync())
         {
             var utcNow = DateTime.UtcNow;
             for (var number = 1; number <= 10; number++)

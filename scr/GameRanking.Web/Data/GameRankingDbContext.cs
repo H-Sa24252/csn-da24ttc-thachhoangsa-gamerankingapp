@@ -25,32 +25,52 @@ public sealed class GameRankingDbContext(DbContextOptions<GameRankingDbContext> 
 
         builder.Entity<Player>(player =>
         {
-            player.ToTable("Players", table =>
+            // Ánh xạ tên SQL nghiệp vụ, giữ tên thuộc tính C# và tên khóa kỹ thuật v0.1.
+            player.ToTable("NguoiChoi", table =>
             {
-                table.HasCheckConstraint("CK_Players_Stats", "[TotalScore] >= 0 AND [TotalExp] >= 0 AND [Wins] >= 0 AND [Losses] >= 0");
-                table.HasCheckConstraint("CK_Players_DisplayName", "LEN(TRIM([DisplayName])) > 0");
+                table.HasCheckConstraint("CK_Players_Stats", "[TongDiem] >= 0 AND [TongKinhNghiem] >= 0 AND [SoTranThang] >= 0 AND [SoTranThua] >= 0");
+                table.HasCheckConstraint("CK_Players_DisplayName", "LEN(TRIM([TenHienThi])) > 0");
             });
-            player.Property(item => item.DisplayName).HasMaxLength(80);
-            player.Property(item => item.TotalScore).HasDefaultValue(0);
-            player.Property(item => item.TotalExp).HasDefaultValue(0);
-            player.Property(item => item.Wins).HasDefaultValue(0);
-            player.Property(item => item.Losses).HasDefaultValue(0);
-            player.Property(item => item.RowVersion).IsRowVersion();
+            player.HasKey(item => item.PlayerId).HasName("PK_Players");
+            player.Property(item => item.PlayerId).HasColumnName("MaNguoiChoi");
+            player.Property(item => item.UserId).HasColumnName("MaTaiKhoan");
+            player.Property(item => item.DisplayName).HasColumnName("TenHienThi").HasMaxLength(80);
+            player.Property(item => item.TotalScore).HasColumnName("TongDiem").HasDefaultValue(0);
+            player.Property(item => item.TotalExp).HasColumnName("TongKinhNghiem").HasDefaultValue(0);
+            player.Property(item => item.Wins).HasColumnName("SoTranThang").HasDefaultValue(0);
+            player.Property(item => item.Losses).HasColumnName("SoTranThua").HasDefaultValue(0);
+            player.Property(item => item.ScoreReachedAtUtc).HasColumnName("ThoiDiemDatDiemUtc");
+            player.Property(item => item.ExpReachedAtUtc).HasColumnName("ThoiDiemDatKinhNghiemUtc");
+            player.Property(item => item.RowVersion).HasColumnName("PhienBanDong").IsRowVersion();
+            player.HasIndex(item => item.UserId).HasDatabaseName("IX_Players_UserId")
+                .IsUnique().HasFilter("[MaTaiKhoan] IS NOT NULL");
             player.HasOne<IdentityUser>().WithOne().HasForeignKey<Player>(item => item.UserId)
+                .HasConstraintName("FK_Players_AspNetUsers_UserId")
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
         builder.Entity<Match>(match =>
         {
-            match.ToTable("Matches", table =>
-                table.HasCheckConstraint("CK_Matches_DistinctPlayers", "[WinnerPlayerId] <> [LoserPlayerId]"));
+            match.ToTable("TranDau", table =>
+                table.HasCheckConstraint("CK_Matches_DistinctPlayers", "[MaNguoiThang] <> [MaNguoiThua]"));
+            match.HasKey(item => item.MatchId).HasName("PK_Matches");
+            match.Property(item => item.MatchId).HasColumnName("MaTranDau");
+            match.Property(item => item.WinnerPlayerId).HasColumnName("MaNguoiThang");
+            match.Property(item => item.LoserPlayerId).HasColumnName("MaNguoiThua");
+            match.Property(item => item.PlayedAtUtc).HasColumnName("ThoiDiemDauUtc");
+            match.Property(item => item.RequestId).HasColumnName("MaYeuCau");
             match.HasOne<Player>().WithMany().HasForeignKey(item => item.WinnerPlayerId)
+                .HasConstraintName("FK_Matches_Players_WinnerPlayerId")
                 .OnDelete(DeleteBehavior.Restrict);
             match.HasOne<Player>().WithMany().HasForeignKey(item => item.LoserPlayerId)
+                .HasConstraintName("FK_Matches_Players_LoserPlayerId")
                 .OnDelete(DeleteBehavior.Restrict);
-            match.HasIndex(item => new { item.WinnerPlayerId, item.PlayedAtUtc });
-            match.HasIndex(item => new { item.LoserPlayerId, item.PlayedAtUtc });
-            match.HasIndex(item => item.RequestId).IsUnique();
+            match.HasIndex(item => new { item.WinnerPlayerId, item.PlayedAtUtc })
+                .HasDatabaseName("IX_Matches_WinnerPlayerId_PlayedAtUtc");
+            match.HasIndex(item => new { item.LoserPlayerId, item.PlayedAtUtc })
+                .HasDatabaseName("IX_Matches_LoserPlayerId_PlayedAtUtc");
+            match.HasIndex(item => item.RequestId).HasDatabaseName("IX_Matches_RequestId")
+                .IsUnique().HasFilter("[MaYeuCau] IS NOT NULL");
         });
     }
 
