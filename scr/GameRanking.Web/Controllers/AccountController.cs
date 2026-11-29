@@ -1,5 +1,6 @@
 using GameRanking.Web.Data;
 using GameRanking.Web.Models;
+using GameRanking.Web.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -15,14 +16,14 @@ public sealed class AccountController(
 {
     [HttpGet]
     public IActionResult Register() => User.Identity?.IsAuthenticated == true
-        ? RedirectToAction(nameof(Profile))
+        ? SignedInDestination()
         : View(new RegisterInput());
 
     [HttpPost]
     public async Task<IActionResult> Register(RegisterInput input)
     {
         if (User.Identity?.IsAuthenticated == true)
-            return RedirectToAction(nameof(Profile));
+            return SignedInDestination();
         if (!ModelState.IsValid)
             return View(input);
 
@@ -36,6 +37,13 @@ public sealed class AccountController(
             {
                 foreach (var error in result.Errors)
                     ModelState.AddModelError("", error.Description);
+                return View(input);
+            }
+
+            var membership = await users.AddToRoleAsync(user, IdentityAccess.Player);
+            if (!membership.Succeeded)
+            {
+                ModelState.AddModelError("", "Không thể hoàn tất đăng ký. Vui lòng thử lại.");
                 return View(input);
             }
 
@@ -54,27 +62,36 @@ public sealed class AccountController(
     }
 
     [HttpGet]
-    public IActionResult Login() => User.Identity?.IsAuthenticated == true
-        ? RedirectToAction(nameof(Profile))
-        : View(new LoginInput());
+    public IActionResult Login(string? returnUrl) => User.Identity?.IsAuthenticated == true
+        ? SignedInDestination()
+        : View(new LoginInput { ReturnUrl = returnUrl });
 
     [HttpPost]
     public async Task<IActionResult> Login(LoginInput input)
     {
         if (User.Identity?.IsAuthenticated == true)
-            return RedirectToAction(nameof(Profile));
+            return SignedInDestination();
         if (!ModelState.IsValid)
             return View(input);
 
-        var result = await signIn.PasswordSignInAsync(input.Email.Trim(), input.Password, false, lockoutOnFailure: true);
-        if (result.Succeeded)
-            return RedirectToAction(nameof(Profile));
+        var user = await users.FindByEmailAsync(input.Email.Trim());
+        if (user is not null)
+        {
+            var roles = await users.GetRolesAsync(user);
+            var admin = IdentityAccess.HasOnlyRole(roles, IdentityAccess.Admin);
+            if (admin || IdentityAccess.HasOnlyRole(roles, IdentityAccess.Player))
+            {
+                var result = await signIn.PasswordSignInAsync(user, input.Password, false, lockoutOnFailure: true);
+                if (result.Succeeded)
+                    return admin ? Dashboard() : PlayerDestination(input.ReturnUrl);
+            }
+        }
 
         ModelState.AddModelError("", "Không thể đăng nhập. Kiểm tra email và mật khẩu rồi thử lại.");
         return View(input);
     }
 
-    [Authorize, HttpGet]
+    [Authorize(Policy = IdentityAccess.PlayerOnly), HttpGet]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> History(CancellationToken cancellationToken)
     {
@@ -105,7 +122,7 @@ public sealed class AccountController(
         return RedirectToAction("Index", "Home");
     }
 
-    [Authorize, HttpGet]
+    [Authorize(Policy = IdentityAccess.PlayerOnly), HttpGet]
     public async Task<IActionResult> Profile()
     {
         var user = await users.GetUserAsync(User);
@@ -119,7 +136,7 @@ public sealed class AccountController(
         return View(new ProfileViewModel(new ProfileInput { DisplayName = player.DisplayName }, user.Email!, player));
     }
 
-    [Authorize, HttpPost]
+    [Authorize(Policy = IdentityAccess.PlayerOnly), HttpPost]
     public async Task<IActionResult> Profile([Bind(Prefix = "Input")] ProfileInput input)
     {
         var user = await users.GetUserAsync(User);
@@ -145,5 +162,46 @@ public sealed class AccountController(
         }
 
         return View(new ProfileViewModel(input, user.Email!, player));
+    }
+
+    [HttpGet]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public IActionResult AccessDenied()
+    {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        return View();
+    }
+
+    private IActionResult Dashboard() =>
+        RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+
+    private IActionResult SignedInDestination()
+    {
+        if (User.IsInRole(IdentityAccess.Admin) && !User.IsInRole(IdentityAccess.Player))
+            return Dashboard();
+        if (User.IsInRole(IdentityAccess.Player) && !User.IsInRole(IdentityAccess.Admin))
+            return RedirectToAction(nameof(Profile));
+        return RedirectToAction(nameof(AccessDenied));
+    }
+
+    private IActionResult PlayerDestination(string? returnUrl)
+    {
+        if (returnUrl is null || !returnUrl.StartsWith('/') || !Url.IsLocalUrl(returnUrl))
+            return RedirectToAction(nameof(Profile));
+
+        // Chỉ sinh lại URL cho các đường dẫn GET có trong ma trận phân quyền.
+        var path = returnUrl.ToLowerInvariant() switch
+        {
+            "/" or "/home/index" => Url.Action("Index", "Home"),
+            "/home/privacy" => Url.Action("Privacy", "Home"),
+            "/rankings/score" or "/rankings/score?rows=false" => Url.Action("Score", "Rankings"),
+            "/rankings/level" or "/rankings/level?rows=false" => Url.Action("Level", "Rankings"),
+            "/sortingbenchmark/index" => Url.Action("Index", "SortingBenchmark"),
+            "/account/profile" => Url.Action(nameof(Profile)),
+            "/account/history" => Url.Action(nameof(History)),
+            "/matches/index" => Url.Action("Index", "Matches"),
+            _ => null
+        };
+        return path is null ? RedirectToAction(nameof(Profile)) : LocalRedirect(path);
     }
 }

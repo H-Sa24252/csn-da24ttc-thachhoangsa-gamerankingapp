@@ -3,10 +3,7 @@
 
 ## 📋 THÔNG TIN TÁC GIẢ & GIẢNG VIÊN HƯỚNG DẪN
 * **Họ và tên sinh viên:** Thạch Hoàng Sa
-* **Mã số sinh viên:** 110124252
 * **Mã lớp:** DA24TTC
-* **Số điện thoại:** 0373107408
-* **Email:** tsusa1605@gmail.com
 * **Giảng viên hướng dẫn:** ThS. Lê Phong Dũ
 
 ---
@@ -19,41 +16,61 @@
 
 ---
 
-## 🛠️ HƯỚNG DẪN CÀI ĐẶT VÀ CHẠY CHƯƠNG TRÌNH (`/setup`)
-Cài .NET SDK 10.0.403 và chuẩn bị SQL Server có instance `.\SQLDEV`. Tài khoản Windows chạy migration cần quyền tạo hoặc cập nhật database `GameRankingDemo`. Ứng dụng dùng Windows Authentication. Tùy chọn tin cậy chứng chỉ SQL trong cấu hình phục vụ demo trên máy cục bộ.
+## GameRanking v0.2
 
-Chạy các lệnh từ thư mục gốc repository:
+Đồ án mô phỏng một trò chơi để quản lý người chơi, kết quả thi đấu và bảng xếp hạng. Website dùng C#, ASP.NET Core MVC, .NET 10, EF Core và SQL Server. Trang thực nghiệm so sánh Bubble, Selection, Insertion, Merge, Quick và Heap Sort trên cùng dữ liệu giả lập.
+
+| Vai trò | Chức năng |
+| --- | --- |
+| Khách | Xem trang chủ, hai bảng xếp hạng và trang thực nghiệm. Có thể đăng ký tài khoản Player hoặc đăng nhập. |
+| Player | Xem và sửa tên trên hồ sơ cá nhân, xem thành tích và lịch sử, mô phỏng trận giữa hai người chơi khác nhau, đăng xuất. |
+| Admin | Vào Dashboard xem tổng tài khoản, hồ sơ và trận đấu. Xem các trang công khai và đăng xuất. Admin không có hồ sơ người chơi và bị chặn ở các chức năng riêng của Player. |
+
+Hai bảng xếp hạng dùng Merge Sort và Dense Ranking, cập nhật định kỳ khi trang đang mở. Mô phỏng chọn ngẫu nhiên người thắng và lưu kết quả, điểm, EXP cho cả hai người chơi. Chat 11 cho phép Player chọn hai người chơi khác nhau. Giới hạn trận phải có chính Player tham gia thuộc Chat 12. Các chức năng quản lý tài khoản, khóa tài khoản, sửa hoặc hủy trận, tìm kiếm và Top-N thuộc lộ trình sau.
+
+## Chạy website trên V02 đã chuẩn bị
+
+Cài SDK .NET 10.0.403 theo `global.json` và SQL Server instance `.\SQLDEV`. Có thể mở `GameRanking.slnx` trong Visual Studio 2026 và chọn project `scr/GameRanking.Web`. Chạy từ gốc repository trong PowerShell mới:
 
 ```powershell
-dotnet --version
 dotnet restore GameRanking.slnx
-dotnet tool restore
-dotnet build GameRanking.slnx --no-restore
-dotnet ef database update --project scr/GameRanking.Web --no-build
-dotnet run --project scr/GameRanking.Web --no-build --launch-profile http
+dotnet build GameRanking.slnx -c Release --no-restore
+dotnet run --project scr/GameRanking.Web -c Release --no-build --no-launch-profile -- web --environment Development --urls http://127.0.0.1:5052
 ```
 
-Mở [trang chủ](http://localhost:5049), sau đó vào **Xếp hạng tổng điểm** hoặc **Xếp hạng cấp độ** để xem danh sách người chơi. Khi bảng người chơi còn trống, ứng dụng tạo 10 hồ sơ mẫu. Dùng **Đăng ký** để tạo tài khoản riêng và **Hồ sơ của tôi** để xem thành tích hoặc sửa tên hiển thị. Có thể mở `GameRanking.slnx` trong Visual Studio 2026 và chọn `GameRanking.Web` làm project khởi động.
+Mở [website](http://127.0.0.1:5052). Cấu hình mặc định trong appsettings dùng GameRankingV02 và Windows Authentication. Website kiểm tra lại đích SQL qua Shared Memory, không tự chạy migration hay provisioning. Khi bảng người chơi trống, website có thể tạo 10 hồ sơ mẫu. Lệnh trên dành cho máy phát triển cục bộ.
 
-Sau khi đăng nhập, chọn **Mô phỏng trận đấu**, chọn hai người chơi khác nhau rồi gửi biểu mẫu. Hệ thống chọn ngẫu nhiên người thắng, lưu kết quả và cộng điểm, EXP cho cả hai người. Từ **Hồ sơ của tôi**, mở **Xem lịch sử thi đấu** để xem những trận mà người chơi của tài khoản đã tham gia.
-
-Hai bảng xếp hạng dùng Merge Sort và Dense Ranking. Khi trang bảng xếp hạng đang hiển thị, các dòng tự cập nhật định kỳ khoảng 5 giây. Với database từ Chat 05, chạy `dotnet ef database update` theo lệnh đầy đủ ở trên để bổ sung khóa chống lưu trùng trước khi chạy website.
-
-Với database demo đã có hai migration, dùng bản Release trên [localhost:5050](http://localhost:5050):
+Để dùng QA đã chuẩn bị, đặt hai biến trong PowerShell riêng rồi dùng cùng lệnh chạy. Thoát phiên PowerShell để kết thúc các override này.
 
 ```powershell
-dotnet --version
-dotnet build GameRanking.slnx -c Release --no-restore
-dotnet run --project scr/GameRanking.Web -c Release --no-build --launch-profile http -- --urls http://localhost:5050
+$env:GameRanking__QaMode = 'true'
+$env:ConnectionStrings__GameRanking = 'Server=.\SQLDEV;Database=GameRankingChat11QA;Integrated Security=True;Encrypt=True;TrustServerCertificate=True'
 ```
 
-Ngày 28/11/2026, quy trình này được xác minh lại với SDK 10.0.403. Chủ dự án chọn `GameRankingDemo` cho tổng duyệt và demo. Các trận hợp lệ tạo trong buổi trình diễn được giữ trong lịch sử.
+QA mode chỉ cho phép GameRankingChat11QA. Normal mode chỉ cho phép GameRankingV02. Cả hai yêu cầu instance cục bộ và Windows Authentication.
 
-[Thiết kế dữ liệu](thesis/html/thiet-ke-du-lieu-ban-dau.md) · [Kiểm thử nền tảng Chat 05](thesis/html/kiem-thu-gameranking-v0.1.md) · [Kiểm thử mô phỏng và lịch sử Chat 06](thesis/html/kiem-thu-chat-06.md)
+## Khởi tạo một lần và chuyển đổi dữ liệu cũ
+
+Chỉ chạy trên database đã chuẩn bị và được duyệt. Trước khi chuyển đổi dữ liệu có sẵn, xác minh đích, sao lưu và áp dụng migration AddIdentityRoles theo quy trình triển khai đã duyệt. Hướng dẫn này giả định schema Identity Role đã có. Quy trình cài mới tự động từ server trống chưa được bàn giao.
+
+```powershell
+dotnet run --project scr/GameRanking.Web -c Release --no-build --no-launch-profile -- cli init-roles --database GameRankingV02
+dotnet run --project scr/GameRanking.Web -c Release --no-build --no-launch-profile -- cli init-admin --database GameRankingV02
+```
+
+init-roles tạo hai Role còn thiếu. init-admin yêu cầu nhập thông tin trực tiếp trong console tương tác, với mật khẩu ẩn. Hai lệnh là bước khởi tạo, không cần chạy lại khi mở website.
+
+Lệnh dưới chỉ dành cho chuyển đổi đúng tập 11 cặp tài khoản–hồ sơ lịch sử đã đối chiếu. Khi chuyển đổi, chạy sau init-roles và trước init-admin. Dùng tệp baseline đã được duyệt cho đúng tập dữ liệu.
+
+```powershell
+dotnet run --project scr/GameRanking.Web -c Release --no-build --no-launch-profile -- cli backfill-players --database GameRankingV02 --baseline '<duong-dan-baseline-da-duyet>'
+```
+
+[Thiết kế dữ liệu](thesis/html/thiet-ke-du-lieu-ban-dau.md) · [Kiểm thử Chat 05](thesis/html/kiem-thu-gameranking-v0.1.md) · [Kiểm thử Chat 06](thesis/html/kiem-thu-chat-06.md)
 
 ## Thử nghiệm thuật toán
 
-Ưu tiên chạy bản Release theo lệnh trên. Chọn **Thử nghiệm thuật toán** trên thanh điều hướng hoặc mở [trang thử nghiệm trên cổng 5050](http://localhost:5050/SortingBenchmark). Trang dùng dữ liệu giả lập trong bộ nhớ và có thể mở khi chưa đăng nhập.
+Ưu tiên chạy bản Release theo lệnh trên. Chọn **Thử nghiệm thuật toán** trên thanh điều hướng hoặc mở [trang thử nghiệm trên V02](http://127.0.0.1:5052/SortingBenchmark/Index). Trang dùng dữ liệu giả lập trong bộ nhớ và có thể mở khi chưa đăng nhập.
 
 Chọn tiêu chí, số người chơi từ các mức 100 đến 10.000, một thuật toán hoặc **So sánh cả sáu**, rồi bấm **Chạy thử nghiệm**. Có thể chọn đặc điểm dữ liệu và nhập cùng seed để tái tạo đầu vào với cùng cấu hình. Mỗi kết quả hiển thị trung vị của năm lần sắp xếp theo mili giây và trạng thái đối chiếu với kết quả tham chiếu.
 

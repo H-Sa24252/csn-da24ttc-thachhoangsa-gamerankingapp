@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - GameRanking</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body class="bg-light">
+    <header class="bg-dark text-white">
+        <nav class="container d-flex flex-wrap align-items-center gap-3 py-3" aria-label="Điều hướng quản trị">
+            <a class="navbar-brand text-white me-3" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">GameRanking Quản trị</a>
+            <a class="text-white" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
+            <a class="text-white" asp-area="" asp-controller="Rankings" asp-action="Score">Xếp hạng điểm</a>
+            <a class="text-white" asp-area="" asp-controller="Rankings" asp-action="Level">Xếp hạng cấp độ</a>
+            <a class="text-white" asp-area="" asp-controller="SortingBenchmark" asp-action="Index">Thực nghiệm</a>
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="ms-md-auto">
+                <button class="btn btn-outline-light btn-sm" type="submit">Đăng xuất</button>
+            </form>
+        </nav>
+    </header>
+    <main class="container py-5">
+        @RenderBody()
+    </main>
+</body>
+</html>

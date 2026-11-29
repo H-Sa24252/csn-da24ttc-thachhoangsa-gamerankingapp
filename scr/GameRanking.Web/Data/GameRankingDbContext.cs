@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace GameRanking.Web.Data;
 
 public sealed class GameRankingDbContext(DbContextOptions<GameRankingDbContext> options)
-    : IdentityUserContext<IdentityUser>(options)
+    : IdentityDbContext<IdentityUser>(options)
 {
     public DbSet<Player> Players => Set<Player>();
     public DbSet<Match> Matches => Set<Match>();

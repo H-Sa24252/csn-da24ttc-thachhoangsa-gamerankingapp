@@ -4,6 +4,7 @@ using System.Text;
 using GameRanking.Web.Data;
 using GameRanking.Web.Models;
 using GameRanking.Web.Services;
+using GameRanking.Web.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -11,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GameRanking.Web.Controllers;
 
-[Authorize]
+[Authorize(Policy = IdentityAccess.PlayerOnly)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class MatchesController(GameRankingDbContext db, MatchSimulation simulation,
     ILogger<MatchesController> logger) : Controller

@@ -1,46 +1,77 @@
 using GameRanking.Web.Data;
+using GameRanking.Web.Security;
 using GameRanking.Web.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
-var builder = WebApplication.CreateBuilder(args);
-var connection = builder.Configuration.GetConnectionString("GameRanking")
-    ?? throw new InvalidOperationException("Thiếu cấu hình kết nối GameRanking.");
-var sqlConnection = new SqlConnectionStringBuilder(connection);
-var qaMode = builder.Configuration.GetValue<bool>("GameRanking:QaMode");
-var databaseName = sqlConnection.InitialCatalog;
-var allowedDatabase = qaMode
-    ? databaseName.Equals("GameRankingV02QA", StringComparison.OrdinalIgnoreCase)
-        || databaseName.Equals("GameRankingV02SeedQA", StringComparison.OrdinalIgnoreCase)
-    : databaseName.Equals("GameRankingV02", StringComparison.OrdinalIgnoreCase);
-if (!sqlConnection.DataSource.Equals(@".\SQLDEV", StringComparison.OrdinalIgnoreCase)
-    || !allowedDatabase
-    || !sqlConnection.IntegratedSecurity
-    || sqlConnection.AttachDBFilename.Length != 0
-    || sqlConnection.FailoverPartner.Length != 0
-    || sqlConnection.UserInstance)
+var cliMode = args.Length > 0 && args[0] == "cli";
+ProvisioningCommand? provisioning = null;
+if (!ProvisioningCommand.IsWebsiteInvocation(args) && !ProvisioningCommand.TryParse(args, out provisioning))
 {
-    throw new InvalidOperationException("Đích kết nối GameRanking không được phép trong chế độ hiện tại.");
+    Console.Error.WriteLine("Cú pháp: cli <init-roles|backfill-players|init-admin> --database <đích> [--baseline <tệp SHA-256>]");
+    Console.Error.WriteLine("Website: web [tùy chọn cấu hình ASP.NET Core], hoặc chạy không đối số.");
+    return (int)ProvisioningExit.Usage;
 }
 
-// Dùng shared memory để kết nối tới instance SQLDEV trên chính máy này.
-sqlConnection.DataSource = @"lpc:.\SQLDEV";
-builder.Services.AddDbContext<GameRankingDbContext>(options => options.UseSqlServer(sqlConnection.ConnectionString));
-builder.Services.AddIdentityCore<IdentityUser>(options =>
+if (provisioning is not null && !SqlTarget.IsProvisioningDatabase(provisioning.Database))
 {
-    options.User.RequireUniqueEmail = true;
-    options.Stores.MaxLengthForKeys = 128;
-})
+    Console.Error.WriteLine("Database nằm ngoài phạm vi provisioning.");
+    return (int)ProvisioningExit.InvalidTarget;
+}
+
+// Không chuyển tham số nghiệp vụ CLI cho ASP.NET Core Configuration.
+var builder = WebApplication.CreateBuilder(cliMode || args.Length == 0 ? [] : args[1..]);
+SqlTarget target;
+try
+{
+    target = SqlTarget.Read(builder.Configuration);
+}
+catch (Exception error) when (error is InvalidOperationException or ArgumentException or FormatException)
+{
+    Console.Error.WriteLine("Cấu hình đích SQL không hợp lệ.");
+    return (int)ProvisioningExit.InvalidTarget;
+}
+
+if (cliMode)
+    builder.Logging.ClearProviders();
+
+builder.Services.AddSingleton(target);
+builder.Services.AddDbContext<GameRankingDbContext>(options => options.UseSqlServer(target.ConnectionString));
+builder.Services.AddIdentityCore<IdentityUser>(IdentityAccess.ConfigureIdentity)
+    .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<GameRankingDbContext>()
-    .AddSignInManager();
+    .AddSignInManager()
+    .AddClaimsPrincipalFactory<VersionedPrincipalFactory>();
 builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
-builder.Services.ConfigureApplicationCookie(options => options.LoginPath = "/Account/Login");
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.Events.OnValidatePrincipal = IdentityAccess.ValidateCookieAsync;
+});
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(IdentityAccess.AdminOnly,
+        policy => policy.RequireAuthenticatedUser().AddRequirements(new ExclusiveRoleRequirement(IdentityAccess.Admin)));
+    options.AddPolicy(IdentityAccess.PlayerOnly,
+        policy => policy.RequireAuthenticatedUser().AddRequirements(new ExclusiveRoleRequirement(IdentityAccess.Player)));
+});
+builder.Services.AddScoped<IAuthorizationHandler, ExclusiveRoleHandler>();
+builder.Services.AddScoped<IdentityProvisioning>();
 builder.Services.AddControllersWithViews(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddScoped<MatchSimulation>();
 
-var app = builder.Build();
+await using var app = builder.Build();
+if (provisioning is not null)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var result = await scope.ServiceProvider.GetRequiredService<IdentityProvisioning>().RunAsync(provisioning);
+    var output = result == ProvisioningExit.Success ? Console.Out : Console.Error;
+    output.WriteLine($"{provisioning.Name} | {provisioning.Database} | {result} ({(int)result})");
+    return (int)result;
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -62,6 +93,11 @@ app.UseAuthorization();
 app.MapStaticAssets();
 
 app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
+app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
@@ -73,24 +109,8 @@ await using (var scope = app.Services.CreateAsyncScope())
     await db.Database.OpenConnectionAsync();
     try
     {
-        // Xác nhận đích thực tế trên chính kết nối sẽ dùng để khởi tạo dữ liệu.
-        await using var command = db.Database.GetDbConnection().CreateCommand();
-        command.CommandText = """
-            SELECT CONVERT(nvarchar(128), SERVERPROPERTY('InstanceName')), DB_NAME(),
-                CONVERT(nvarchar(40), CONNECTIONPROPERTY('auth_scheme'))
-            """;
-        await using (var reader = await command.ExecuteReaderAsync())
-        {
-            if (!await reader.ReadAsync()
-                || reader.IsDBNull(0)
-                || !reader.GetString(0).Equals("SQLDEV", StringComparison.OrdinalIgnoreCase)
-                || !reader.GetString(1).Equals(databaseName, StringComparison.OrdinalIgnoreCase)
-                || reader.GetString(2) is not ("NTLM" or "KERBEROS"))
-            {
-                throw new InvalidOperationException("Đích SQL thực tế không khớp cấu hình GameRanking.");
-            }
-        }
-
+        if (!await target.VerifyOpenConnectionAsync(db))
+            throw new InvalidOperationException("Đích SQL thực tế không khớp cấu hình GameRanking.");
         await DemoPlayers.SeedAsync(db);
     }
     finally
@@ -99,3 +119,4 @@ await using (var scope = app.Services.CreateAsyncScope())
     }
 }
 await app.RunAsync();
+return 0;

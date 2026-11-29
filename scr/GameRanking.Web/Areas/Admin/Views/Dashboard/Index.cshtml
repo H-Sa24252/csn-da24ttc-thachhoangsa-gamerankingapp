@@ -1,0 +1,19 @@
+@model GameRanking.Web.Areas.Admin.Controllers.DashboardViewModel
+@{
+    ViewData["Title"] = "Tổng quan quản trị";
+}
+<h1 class="mb-4">Tổng quan quản trị</h1>
+<dl class="row g-3">
+    <div class="col-sm-4"><div class="border rounded bg-white p-4 h-100">
+        <dt>Tổng số tài khoản</dt>
+        <dd class="display-6 mb-0">@Model.Accounts</dd>
+    </div></div>
+    <div class="col-sm-4"><div class="border rounded bg-white p-4 h-100">
+        <dt>Tổng số hồ sơ người chơi</dt>
+        <dd class="display-6 mb-0">@Model.Players</dd>
+    </div></div>
+    <div class="col-sm-4"><div class="border rounded bg-white p-4 h-100">
+        <dt>Tổng số trận đấu</dt>
+        <dd class="display-6 mb-0">@Model.Matches</dd>
+    </div></div>
+</dl>

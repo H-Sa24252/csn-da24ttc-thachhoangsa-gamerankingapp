@@ -4,6 +4,7 @@
 }
 <h1>Đăng nhập</h1>
 <form asp-action="Login" method="post" class="col-md-6">
+    <input asp-for="ReturnUrl" type="hidden" />
     <div asp-validation-summary="All" class="text-danger" role="alert"></div>
     <label asp-for="Email" class="form-label"></label>
     <input asp-for="Email" class="form-control mb-3" autocomplete="username" />

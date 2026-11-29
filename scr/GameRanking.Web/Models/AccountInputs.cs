@@ -4,6 +4,8 @@ namespace GameRanking.Web.Models;
 
 public class LoginInput
 {
+    public string? ReturnUrl { get; set; }
+
     [Required(ErrorMessage = "Nhập email."), EmailAddress(ErrorMessage = "Email không hợp lệ."), StringLength(256)]
     public string Email { get; set; } = "";
 
