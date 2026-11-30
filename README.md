@@ -23,31 +23,37 @@
 | Vai trò | Chức năng |
 | --- | --- |
 | Khách | Xem trang chủ, hai bảng xếp hạng và trang thực nghiệm. Có thể đăng ký tài khoản Player hoặc đăng nhập. |
-| Player | Xem và sửa tên trên hồ sơ cá nhân, xem thành tích và lịch sử, mô phỏng bằng hồ sơ chính chủ và chọn một đối thủ hợp lệ, đăng xuất. |
-| Admin | Vào Dashboard, xem danh sách và chi tiết tài khoản, khóa hoặc mở khóa Player, xem hồ sơ và thành tích. Xem các trang công khai và đăng xuất. Admin không có hồ sơ người chơi và bị chặn ở các chức năng riêng của Player. |
+| Player | Xem và sửa tên trên hồ sơ cá nhân, xem thành tích và lịch sử với nhãn Đã sửa hoặc Đã hủy, mô phỏng bằng hồ sơ chính chủ và chọn một đối thủ hợp lệ, đăng xuất. |
+| Admin | Vào Dashboard, quản lý tài khoản và hồ sơ, xem lịch sử trận toàn hệ thống, đảo kết quả thắng/thua, hủy mềm trận và tra cứu nhật ký. Xem các trang công khai và đăng xuất. |
 
-Hai bảng xếp hạng dùng Merge Sort và Dense Ranking, cập nhật định kỳ khi trang đang mở. Mô phỏng chọn ngẫu nhiên người thắng và lưu kết quả, điểm, EXP cho cả hai người chơi. Hệ thống xác định người chơi chính chủ từ phiên đăng nhập. Hồ sơ mẫu vẫn là đối thủ hợp lệ. Khóa quản trị vô hiệu phiên Player và loại hồ sơ khỏi danh sách đối thủ; hồ sơ vẫn xuất hiện trên hai bảng xếp hạng. Quản lý lịch sử toàn hệ thống, sửa hoặc hủy trận, tìm kiếm và Top-N thuộc lộ trình sau.
+Hai bảng xếp hạng dùng Merge Sort và Dense Ranking, cập nhật định kỳ khi trang đang mở. Mô phỏng chọn ngẫu nhiên người thắng và lưu kết quả, điểm, EXP cho cả hai người chơi. Hệ thống xác định người chơi chính chủ từ phiên đăng nhập. Hồ sơ mẫu vẫn là đối thủ hợp lệ. Khóa quản trị vô hiệu phiên Player và loại hồ sơ khỏi danh sách đối thủ; hồ sơ vẫn xuất hiện trên hai bảng xếp hạng. Khi Admin sửa hoặc hủy trận, hệ thống tính lại thành tích của hai người tham gia. Trận hủy vẫn hiện trong lịch sử Player và thưởng 0 điểm, 0 EXP. Tìm kiếm và Top-N thuộc lộ trình sau.
 
-## Chạy website trên V02 đã chuẩn bị
+## Chạy website V02
 
-Cài SDK .NET 10.0.403 theo `global.json` và SQL Server instance `.\SQLDEV`. Có thể mở `GameRanking.slnx` trong Visual Studio 2026 và chọn project `scr/GameRanking.Web`. Chạy từ gốc repository trong PowerShell mới:
+Cài SDK .NET 10.0.403 theo `global.json` và dùng SQL Server instance `.\SQLDEV` với Windows Authentication. V02 cần có migration thứ sáu `20261130101826_AddMatchResultAdministration`, đã áp dụng tại Chat 13 CP3. Website xác minh đích qua Shared Memory khi khởi động. Migration và provisioning dùng quy trình riêng. Khi bảng người chơi trống, website có thể tạo hồ sơ mẫu.
+
+Chạy từ gốc repository trong PowerShell mới, với cấu hình kết nối mặc định trỏ tới `GameRankingV02`.
 
 ```powershell
-dotnet restore GameRanking.slnx
-dotnet build GameRanking.slnx -c Release --no-restore
+dotnet build GameRanking.slnx -c Release
 dotnet run --project scr/GameRanking.Web -c Release --no-build --no-launch-profile -- web --environment Development --urls http://127.0.0.1:5052
 ```
 
-Mở [website](http://127.0.0.1:5052). V02 hiện đã áp dụng migration thứ năm AddAdministrativeAccountLock. Cấu hình mặc định trong appsettings dùng GameRankingV02 và Windows Authentication. Website kiểm tra lại đích SQL qua Shared Memory, không tự chạy migration hay provisioning. Khi bảng người chơi trống, website có thể tạo 10 hồ sơ mẫu. Với GameRankingChat12QA, dùng cổng riêng như 5053 nếu V02 đang chạy ở 5052. Lệnh trên dành cho máy phát triển cục bộ.
+Mở [website V02](http://127.0.0.1:5052). Admin mở menu **Trận đấu**, chọn trận, nhập lý do và chọn đảo kết quả hoặc hủy mềm. Player xem kết quả và trạng thái trong lịch sử cá nhân.
 
-Để dùng QA đã chuẩn bị, đặt hai biến trong PowerShell riêng rồi dùng cùng lệnh chạy. Thoát phiên PowerShell để kết thúc các override này.
+## Chạy trên Chat 13 QA
+
+Sau khi có bản Release, dùng cửa sổ PowerShell riêng cho QA đã áp dụng migration thứ sáu. Nếu website QA từ CP2 vẫn chạy ở cổng 5054, có thể mở trực tiếp website đó.
 
 ```powershell
 $env:GameRanking__QaMode = 'true'
-$env:ConnectionStrings__GameRanking = 'Server=.\SQLDEV;Database=GameRankingChat12QA;Integrated Security=True;Encrypt=True;TrustServerCertificate=True'
+$env:ConnectionStrings__GameRanking = 'Server=.\SQLDEV;Database=GameRankingChat13QA;Integrated Security=True;Encrypt=True;TrustServerCertificate=True'
+dotnet run --project scr/GameRanking.Web -c Release --no-build --no-launch-profile -- web --environment Development --urls http://127.0.0.1:5054
 ```
 
-QA mode chỉ cho phép GameRankingChat12QA. Normal mode chỉ cho phép GameRankingV02. Cả hai yêu cầu instance cục bộ và Windows Authentication.
+Mở [website QA](http://127.0.0.1:5054). Thoát phiên PowerShell để kết thúc cấu hình QA.
+
+V0.2 chưa có thao tác phục hồi trận đã hủy. Mốc ước lệ có thể ảnh hưởng thứ tự nhóm 0 điểm hoặc 0 EXP. Kiểm thử HTTP có phiên Admin và Player thật được chuyển sang đợt nghiệm thu Chat 15.
 
 ## Khởi tạo một lần và chuyển đổi dữ liệu cũ
 

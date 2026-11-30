@@ -40,6 +40,9 @@ public sealed class MatchSimulation(GameRankingDbContext db)
                     .SingleOrDefaultAsync(match => match.RequestId == requestId, cancellationToken);
                 if (existing is not null)
                 {
+                    if (existing.IsCancelled)
+                        return null;
+
                     var currentWon = existing.WinnerPlayerId == current.PlayerId && existing.LoserPlayerId == opponentId;
                     var opponentWon = existing.WinnerPlayerId == opponentId && existing.LoserPlayerId == current.PlayerId;
                     await transaction.CommitAsync(cancellationToken);
@@ -76,7 +79,7 @@ public sealed class MatchSimulation(GameRankingDbContext db)
     private static bool IsRetryable(Exception error) => error is DbUpdateConcurrencyException ||
         (error as SqlException ?? error.InnerException as SqlException) is { Number: 1205 or 2601 or 2627 };
 
-    private static void ApplyAwards(Player player, bool won, DateTime utcNow)
+    internal static void ApplyAwards(Player player, bool won, DateTime utcNow)
     {
         checked
         {
@@ -87,7 +90,9 @@ public sealed class MatchSimulation(GameRankingDbContext db)
             else
                 player.Losses++;
         }
-        player.ScoreReachedAtUtc = utcNow;
-        player.ExpReachedAtUtc = utcNow;
+        if (player.TotalMatches == 1 || utcNow > player.ScoreReachedAtUtc)
+            player.ScoreReachedAtUtc = utcNow;
+        if (player.TotalMatches == 1 || utcNow > player.ExpReachedAtUtc)
+            player.ExpReachedAtUtc = utcNow;
     }
 }

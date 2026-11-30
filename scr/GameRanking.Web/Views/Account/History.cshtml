@@ -29,9 +29,19 @@ else
                     <th scope="row">@match.MatchId</th>
                     <td>@match.PlayedAtUtc.ToString("dd/MM/yyyy HH:mm:ss")</td>
                     <td>@match.Opponent</td>
-                    <td>@(match.Won ? "Thắng" : "Thua")</td>
-                    <td>+@MatchAwards.Score(match.Won)</td>
-                    <td>+@MatchAwards.Exp(match.Won)</td>
+                    <td>
+                        @(match.Won ? "Thắng" : "Thua")
+                        @if (match.IsCancelled)
+                        {
+                            <span class="badge text-bg-secondary">Đã hủy</span>
+                        }
+                        else if (match.IsCorrected)
+                        {
+                            <span class="badge text-bg-info">Đã sửa</span>
+                        }
+                    </td>
+                    <td>@(match.IsCancelled ? 0 : MatchAwards.Score(match.Won))</td>
+                    <td>@(match.IsCancelled ? 0 : MatchAwards.Exp(match.Won))</td>
                 </tr>
             }
             </tbody>

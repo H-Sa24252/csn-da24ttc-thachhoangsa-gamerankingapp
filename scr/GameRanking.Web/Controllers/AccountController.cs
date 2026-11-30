@@ -110,7 +110,9 @@ public sealed class AccountController(
             let won = match.WinnerPlayerId == playerId
             join opponent in db.Players on (won ? match.LoserPlayerId : match.WinnerPlayerId) equals opponent.PlayerId
             orderby match.PlayedAtUtc descending, match.MatchId descending
-            select new MatchHistoryRow(match.MatchId, match.PlayedAtUtc, opponent.DisplayName, won))
+            select new MatchHistoryRow(match.MatchId, match.PlayedAtUtc, opponent.DisplayName, won,
+                match.IsCancelled, db.MatchResultAudits.Any(audit => audit.MatchId == match.MatchId
+                    && audit.Action == MatchResultAudit.Correction)))
             .ToListAsync(cancellationToken);
         return View(history);
     }

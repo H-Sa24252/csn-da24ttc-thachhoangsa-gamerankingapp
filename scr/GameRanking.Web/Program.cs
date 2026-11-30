@@ -63,6 +63,7 @@ builder.Services.AddScoped<IAuthorizationHandler, ExclusiveRoleHandler>();
 builder.Services.AddScoped<IdentityProvisioning>();
 builder.Services.AddControllersWithViews(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddScoped<MatchSimulation>();
+builder.Services.AddScoped<MatchAdministration>();
 builder.Services.AddScoped<AccountLockService>();
 
 await using var app = builder.Build();

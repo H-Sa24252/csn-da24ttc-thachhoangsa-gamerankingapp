@@ -62,7 +62,7 @@ public sealed class MatchesController(GameRankingDbContext db, MatchSimulation s
                 }
                 else
                 {
-                    ModelState.AddModelError("", "Người tham gia không hợp lệ hoặc biểu mẫu đã được dùng cho một cặp khác.");
+                    ModelState.AddModelError("", "Người tham gia không hợp lệ, trận đã hủy hoặc biểu mẫu đã được dùng cho một cặp khác.");
                 }
             }
             catch (Exception error) when (error is DbUpdateException or SqlException or OverflowException)

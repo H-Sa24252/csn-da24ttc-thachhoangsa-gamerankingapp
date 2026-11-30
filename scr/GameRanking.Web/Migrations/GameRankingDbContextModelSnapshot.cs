@@ -103,6 +103,12 @@ namespace GameRanking.Web.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MatchId"));
 
+                    b.Property<bool>("IsCancelled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("DaHuy");
+
                     b.Property<int>("LoserPlayerId")
                         .HasColumnType("int")
                         .HasColumnName("MaNguoiThua");
@@ -114,6 +120,13 @@ namespace GameRanking.Web.Migrations
                     b.Property<Guid?>("RequestId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("MaYeuCau");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("PhienBanDong");
 
                     b.Property<int>("WinnerPlayerId")
                         .HasColumnType("int")
@@ -139,6 +152,81 @@ namespace GameRanking.Web.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GameRanking.Web.Models.MatchResultAudit", b =>
+                {
+                    b.Property<int>("AuditId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("MaNhatKy");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AuditId"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("LoaiThaoTac");
+
+                    b.Property<string>("AdminUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnName("MaQuanTriVien");
+
+                    b.Property<DateTime>("ChangedAtUtc")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("ThoiDiemThaoTacUtc");
+
+                    b.Property<bool>("IsCancelled")
+                        .HasColumnType("bit")
+                        .HasColumnName("DaHuySau");
+
+                    b.Property<int>("LoserId")
+                        .HasColumnType("int")
+                        .HasColumnName("MaNguoiThuaSau");
+
+                    b.Property<int>("MatchId")
+                        .HasColumnType("int")
+                        .HasColumnName("MaTranDau");
+
+                    b.Property<int>("PreviousLoserId")
+                        .HasColumnType("int")
+                        .HasColumnName("MaNguoiThuaTruoc");
+
+                    b.Property<int>("PreviousWinnerId")
+                        .HasColumnType("int")
+                        .HasColumnName("MaNguoiThangTruoc");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("LyDo");
+
+                    b.Property<bool>("WasCancelled")
+                        .HasColumnType("bit")
+                        .HasColumnName("DaHuyTruoc");
+
+                    b.Property<int>("WinnerId")
+                        .HasColumnType("int")
+                        .HasColumnName("MaNguoiThangSau");
+
+                    b.HasKey("AuditId");
+
+                    b.HasIndex("AdminUserId");
+
+                    b.HasIndex("LoserId");
+
+                    b.HasIndex("PreviousLoserId");
+
+                    b.HasIndex("PreviousWinnerId");
+
+                    b.HasIndex("WinnerId");
+
+                    b.HasIndex("MatchId", "ChangedAtUtc", "AuditId");
+
+                    b.ToTable("NhatKyKetQuaTranDau", (string)null);
+                });
+
             modelBuilder.Entity("GameRanking.Web.Models.Player", b =>
                 {
                     b.Property<int>("PlayerId")
@@ -147,6 +235,10 @@ namespace GameRanking.Web.Migrations
                         .HasColumnName("MaNguoiChoi");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PlayerId"));
+
+                    b.Property<DateTime>("BaselineAtUtc")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("ThoiDiemNenUtc");
 
                     b.Property<string>("DisplayName")
                         .IsRequired()
@@ -157,6 +249,12 @@ namespace GameRanking.Web.Migrations
                     b.Property<DateTime>("ExpReachedAtUtc")
                         .HasColumnType("datetime2")
                         .HasColumnName("ThoiDiemDatKinhNghiemUtc");
+
+                    b.Property<bool>("IsApproximateBaseline")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("MocNenUocLe");
 
                     b.Property<int>("Losses")
                         .ValueGeneratedOnAdd()
@@ -365,6 +463,47 @@ namespace GameRanking.Web.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_Matches_Players_WinnerPlayerId");
+                });
+
+            modelBuilder.Entity("GameRanking.Web.Models.MatchResultAudit", b =>
+                {
+                    b.HasOne("GameRanking.Web.Models.ApplicationUser", "AdminUser")
+                        .WithMany()
+                        .HasForeignKey("AdminUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("GameRanking.Web.Models.Player", null)
+                        .WithMany()
+                        .HasForeignKey("LoserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("GameRanking.Web.Models.Match", null)
+                        .WithMany()
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("GameRanking.Web.Models.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PreviousLoserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("GameRanking.Web.Models.Player", null)
+                        .WithMany()
+                        .HasForeignKey("PreviousWinnerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("GameRanking.Web.Models.Player", null)
+                        .WithMany()
+                        .HasForeignKey("WinnerId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("AdminUser");
                 });
 
             modelBuilder.Entity("GameRanking.Web.Models.Player", b =>

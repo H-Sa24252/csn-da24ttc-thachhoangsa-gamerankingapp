@@ -7,4 +7,6 @@ public sealed class Match
     public int WinnerPlayerId { get; set; }
     public int LoserPlayerId { get; set; }
     public DateTime PlayedAtUtc { get; set; }
+    public bool IsCancelled { get; set; }
+    public byte[] RowVersion { get; set; } = [];
 }

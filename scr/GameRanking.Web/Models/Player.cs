@@ -11,6 +11,8 @@ public sealed class Player
     public int Losses { get; set; }
     public DateTime ScoreReachedAtUtc { get; set; }
     public DateTime ExpReachedAtUtc { get; set; }
+    public DateTime BaselineAtUtc { get; set; }
+    public bool IsApproximateBaseline { get; set; }
     public byte[] RowVersion { get; set; } = [];
 
     public int Level => 1 + TotalExp / 500;
@@ -22,6 +24,7 @@ public sealed class Player
         DisplayName = displayName,
         UserId = userId,
         ScoreReachedAtUtc = utcNow,
+        BaselineAtUtc = utcNow,
         ExpReachedAtUtc = utcNow
     };
 }

@@ -1,0 +1,56 @@
+@model GameRanking.Web.Areas.Admin.Controllers.AdminMatchDetails
+@{
+    var match = Model.Row.Match;
+    ViewData["Title"] = $"Trận #{match.MatchId}";
+}
+<h1>@ViewData["Title"]</h1>
+<p><a asp-action="Index">Về danh sách trận đấu</a></p>
+@if (TempData["MatchMessage"] is string message)
+{
+    <p class="alert alert-info" role="status">@message</p>
+}
+<dl>
+    <dt>Thời điểm thi đấu (UTC)</dt><dd>@match.PlayedAtUtc.ToString("dd/MM/yyyy HH:mm:ss")</dd>
+    <dt>Người thắng</dt><dd>@Model.Row.Winner (#@match.WinnerPlayerId)</dd>
+    <dt>Người thua</dt><dd>@Model.Row.Loser (#@match.LoserPlayerId)</dd>
+    <dt>Trạng thái</dt><dd>@Model.Row.Status</dd>
+</dl>
+@if (!match.IsCancelled)
+{
+    <form asp-action="Correct" asp-route-id="@match.MatchId" method="post" class="mb-4">
+        <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(match.RowVersion)" />
+        <label for="reason" class="form-label">Lý do sửa hoặc hủy</label>
+        <textarea id="reason" name="Reason" class="form-control mb-2" required maxlength="500"></textarea>
+        <p>Hủy trận sẽ loại trận khỏi thành tích của cả hai người và không thể phục hồi.</p>
+        <button class="btn btn-primary" type="submit">Đảo thắng/thua</button>
+        <button class="btn btn-outline-danger" type="submit" asp-action="Cancel" asp-route-id="@match.MatchId">Hủy trận</button>
+    </form>
+}
+<h2>Nhật ký sửa và hủy</h2>
+@if (Model.Audits.Count == 0)
+{
+    <p>Chưa có thao tác.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr><th scope="col">Thời điểm (UTC)</th><th scope="col">Admin</th><th scope="col">Thao tác</th><th scope="col">Lý do</th><th scope="col">Trước</th><th scope="col">Sau</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var audit in Model.Audits)
+            {
+                <tr>
+                    <td>@audit.ChangedAtUtc.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                    <td>@audit.AdminUser.UserName</td>
+                    <td>@(audit.IsCancelled ? "Hủy trận" : "Đảo kết quả")</td>
+                    <td class="text-break">@audit.Reason</td>
+                    <td>Thắng #@audit.PreviousWinnerId / Thua #@audit.PreviousLoserId (@(audit.WasCancelled ? "Đã hủy" : "Có hiệu lực"))</td>
+                    <td>Thắng #@audit.WinnerId / Thua #@audit.LoserId (@(audit.IsCancelled ? "Đã hủy" : "Có hiệu lực"))</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
