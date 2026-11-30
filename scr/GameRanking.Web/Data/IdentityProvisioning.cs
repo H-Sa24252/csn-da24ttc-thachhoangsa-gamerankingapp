@@ -1,3 +1,4 @@
+using GameRanking.Web.Models;
 using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Security.Cryptography;
@@ -10,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 namespace GameRanking.Web.Data;
 
 internal sealed class IdentityProvisioning(
-    GameRankingDbContext db, UserManager<IdentityUser> users, RoleManager<IdentityRole> roles, SqlTarget target)
+    GameRankingDbContext db, UserManager<ApplicationUser> users, RoleManager<IdentityRole> roles, SqlTarget target)
 {
     internal async Task<ProvisioningExit> RunAsync(ProvisioningCommand command)
     {
@@ -169,7 +170,7 @@ internal sealed class IdentityProvisioning(
         if (!linkedIds.IsSubsetOf(accounts.Select(account => account.Id)))
             return ProvisioningExit.Conflict;
 
-        var pending = new List<IdentityUser>();
+        var pending = new List<ApplicationUser>();
         var admins = 0;
         foreach (var account in accounts)
         {
@@ -214,7 +215,7 @@ internal sealed class IdentityProvisioning(
         if (password is null)
             return ProvisioningExit.PasswordRequired;
 
-        var admin = new IdentityUser { UserName = email, Email = email };
+        var admin = new ApplicationUser { UserName = email, Email = email };
         if (!(await users.CreateAsync(admin, password)).Succeeded
             || !(await users.AddToRoleAsync(admin, IdentityAccess.Admin)).Succeeded)
             return ProvisioningExit.OperationFailed;

@@ -1,3 +1,4 @@
+using GameRanking.Web.Models;
 using GameRanking.Web.Data;
 using GameRanking.Web.Security;
 using GameRanking.Web.Services;
@@ -39,7 +40,7 @@ if (cliMode)
 
 builder.Services.AddSingleton(target);
 builder.Services.AddDbContext<GameRankingDbContext>(options => options.UseSqlServer(target.ConnectionString));
-builder.Services.AddIdentityCore<IdentityUser>(IdentityAccess.ConfigureIdentity)
+builder.Services.AddIdentityCore<ApplicationUser>(IdentityAccess.ConfigureIdentity)
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<GameRankingDbContext>()
     .AddSignInManager()
@@ -62,6 +63,7 @@ builder.Services.AddScoped<IAuthorizationHandler, ExclusiveRoleHandler>();
 builder.Services.AddScoped<IdentityProvisioning>();
 builder.Services.AddControllersWithViews(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddScoped<MatchSimulation>();
+builder.Services.AddScoped<AccountLockService>();
 
 await using var app = builder.Build();
 if (provisioning is not null)

@@ -23,10 +23,10 @@
 | Vai trò | Chức năng |
 | --- | --- |
 | Khách | Xem trang chủ, hai bảng xếp hạng và trang thực nghiệm. Có thể đăng ký tài khoản Player hoặc đăng nhập. |
-| Player | Xem và sửa tên trên hồ sơ cá nhân, xem thành tích và lịch sử, mô phỏng trận giữa hai người chơi khác nhau, đăng xuất. |
-| Admin | Vào Dashboard xem tổng tài khoản, hồ sơ và trận đấu. Xem các trang công khai và đăng xuất. Admin không có hồ sơ người chơi và bị chặn ở các chức năng riêng của Player. |
+| Player | Xem và sửa tên trên hồ sơ cá nhân, xem thành tích và lịch sử, mô phỏng bằng hồ sơ chính chủ và chọn một đối thủ hợp lệ, đăng xuất. |
+| Admin | Vào Dashboard, xem danh sách và chi tiết tài khoản, khóa hoặc mở khóa Player, xem hồ sơ và thành tích. Xem các trang công khai và đăng xuất. Admin không có hồ sơ người chơi và bị chặn ở các chức năng riêng của Player. |
 
-Hai bảng xếp hạng dùng Merge Sort và Dense Ranking, cập nhật định kỳ khi trang đang mở. Mô phỏng chọn ngẫu nhiên người thắng và lưu kết quả, điểm, EXP cho cả hai người chơi. Chat 11 cho phép Player chọn hai người chơi khác nhau. Giới hạn trận phải có chính Player tham gia thuộc Chat 12. Các chức năng quản lý tài khoản, khóa tài khoản, sửa hoặc hủy trận, tìm kiếm và Top-N thuộc lộ trình sau.
+Hai bảng xếp hạng dùng Merge Sort và Dense Ranking, cập nhật định kỳ khi trang đang mở. Mô phỏng chọn ngẫu nhiên người thắng và lưu kết quả, điểm, EXP cho cả hai người chơi. Hệ thống xác định người chơi chính chủ từ phiên đăng nhập. Hồ sơ mẫu vẫn là đối thủ hợp lệ. Khóa quản trị vô hiệu phiên Player và loại hồ sơ khỏi danh sách đối thủ; hồ sơ vẫn xuất hiện trên hai bảng xếp hạng. Quản lý lịch sử toàn hệ thống, sửa hoặc hủy trận, tìm kiếm và Top-N thuộc lộ trình sau.
 
 ## Chạy website trên V02 đã chuẩn bị
 
@@ -38,16 +38,16 @@ dotnet build GameRanking.slnx -c Release --no-restore
 dotnet run --project scr/GameRanking.Web -c Release --no-build --no-launch-profile -- web --environment Development --urls http://127.0.0.1:5052
 ```
 
-Mở [website](http://127.0.0.1:5052). Cấu hình mặc định trong appsettings dùng GameRankingV02 và Windows Authentication. Website kiểm tra lại đích SQL qua Shared Memory, không tự chạy migration hay provisioning. Khi bảng người chơi trống, website có thể tạo 10 hồ sơ mẫu. Lệnh trên dành cho máy phát triển cục bộ.
+Mở [website](http://127.0.0.1:5052). V02 hiện đã áp dụng migration thứ năm AddAdministrativeAccountLock. Cấu hình mặc định trong appsettings dùng GameRankingV02 và Windows Authentication. Website kiểm tra lại đích SQL qua Shared Memory, không tự chạy migration hay provisioning. Khi bảng người chơi trống, website có thể tạo 10 hồ sơ mẫu. Với GameRankingChat12QA, dùng cổng riêng như 5053 nếu V02 đang chạy ở 5052. Lệnh trên dành cho máy phát triển cục bộ.
 
 Để dùng QA đã chuẩn bị, đặt hai biến trong PowerShell riêng rồi dùng cùng lệnh chạy. Thoát phiên PowerShell để kết thúc các override này.
 
 ```powershell
 $env:GameRanking__QaMode = 'true'
-$env:ConnectionStrings__GameRanking = 'Server=.\SQLDEV;Database=GameRankingChat11QA;Integrated Security=True;Encrypt=True;TrustServerCertificate=True'
+$env:ConnectionStrings__GameRanking = 'Server=.\SQLDEV;Database=GameRankingChat12QA;Integrated Security=True;Encrypt=True;TrustServerCertificate=True'
 ```
 
-QA mode chỉ cho phép GameRankingChat11QA. Normal mode chỉ cho phép GameRankingV02. Cả hai yêu cầu instance cục bộ và Windows Authentication.
+QA mode chỉ cho phép GameRankingChat12QA. Normal mode chỉ cho phép GameRankingV02. Cả hai yêu cầu instance cục bộ và Windows Authentication.
 
 ## Khởi tạo một lần và chuyển đổi dữ liệu cũ
 

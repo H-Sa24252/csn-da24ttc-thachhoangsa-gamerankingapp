@@ -7,7 +7,7 @@ namespace GameRanking.Web.Data;
 internal sealed record SqlTarget(string Database, bool QaMode, string ConnectionString)
 {
     internal static bool IsProvisioningDatabase(string database) =>
-        Same(database, "GameRankingV02") || Same(database, "GameRankingChat11QA");
+        Same(database, "GameRankingV02") || Same(database, "GameRankingChat12QA");
 
     internal static SqlTarget Read(IConfiguration configuration)
     {
@@ -15,7 +15,7 @@ internal sealed record SqlTarget(string Database, bool QaMode, string Connection
             ?? throw new InvalidOperationException("Thiếu cấu hình kết nối GameRanking."));
         var qa = configuration.GetValue<bool>("GameRanking:QaMode");
         var database = sql.InitialCatalog;
-        var allowed = Same(database, qa ? "GameRankingChat11QA" : "GameRankingV02");
+        var allowed = Same(database, qa ? "GameRankingChat12QA" : "GameRankingV02");
 
         if (!allowed || !Same(sql.DataSource, @".\SQLDEV") || !sql.IntegratedSecurity
             || sql.AttachDBFilename.Length != 0 || sql.FailoverPartner.Length != 0 || sql.UserInstance)
@@ -28,7 +28,7 @@ internal sealed record SqlTarget(string Database, bool QaMode, string Connection
     }
 
     internal bool AllowsProvisioning(string requested) =>
-        Same(Database, requested) && Same(Database, QaMode ? "GameRankingChat11QA" : "GameRankingV02");
+        Same(Database, requested) && Same(Database, QaMode ? "GameRankingChat12QA" : "GameRankingV02");
 
     internal async Task<bool> VerifyOpenConnectionAsync(GameRankingDbContext db, DbTransaction? transaction = null)
     {

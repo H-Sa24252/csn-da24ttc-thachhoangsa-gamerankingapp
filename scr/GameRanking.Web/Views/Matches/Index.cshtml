@@ -11,16 +11,13 @@
         <p class="mb-0"><strong>Thua:</strong> @result.Loser (+@MatchAwards.Score(false) điểm, +@MatchAwards.Exp(false) EXP)</p>
     </div>
 }
-<p>Chọn hai người chơi. Hệ thống sẽ chọn ngẫu nhiên người thắng.</p>
+<p>Chọn đối thủ. Hệ thống sẽ chọn ngẫu nhiên người thắng.</p>
 <form asp-action="Index" method="post" class="col-md-6">
     <div asp-validation-summary="All" class="text-danger" role="alert"></div>
     <input asp-for="RequestId" type="hidden" />
-    <label asp-for="FirstPlayerId" class="form-label"></label>
-    <select asp-for="FirstPlayerId" asp-items="ViewBag.Players" class="form-select mb-3">
-        <option value="">Chọn người chơi</option>
-    </select>
-    <label asp-for="SecondPlayerId" class="form-label"></label>
-    <select asp-for="SecondPlayerId" asp-items="ViewBag.Players" class="form-select mb-3">
+    <p><strong>Người chơi:</strong> @ViewData["CurrentPlayer"]</p>
+    <label asp-for="OpponentPlayerId" class="form-label"></label>
+    <select asp-for="OpponentPlayerId" asp-items="ViewBag.Players" class="form-select mb-3">
         <option value="">Chọn người chơi</option>
     </select>
     <button type="submit" class="btn btn-primary">Mô phỏng trận đấu</button>

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace GameRanking.Web.Data;
 
 public sealed class GameRankingDbContext(DbContextOptions<GameRankingDbContext> options)
-    : IdentityDbContext<IdentityUser>(options)
+    : IdentityDbContext<ApplicationUser>(options)
 {
     public DbSet<Player> Players => Set<Player>();
     public DbSet<Match> Matches => Set<Match>();
@@ -20,7 +20,8 @@ public sealed class GameRankingDbContext(DbContextOptions<GameRankingDbContext> 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-        builder.Entity<IdentityUser>().HasIndex(user => user.NormalizedEmail)
+        builder.Entity<ApplicationUser>().Property(user => user.IsAdministrativelyLocked).HasDefaultValue(false);
+        builder.Entity<ApplicationUser>().HasIndex(user => user.NormalizedEmail)
             .HasDatabaseName("EmailIndex").IsUnique();
 
         builder.Entity<Player>(player =>
@@ -44,7 +45,7 @@ public sealed class GameRankingDbContext(DbContextOptions<GameRankingDbContext> 
             player.Property(item => item.RowVersion).HasColumnName("PhienBanDong").IsRowVersion();
             player.HasIndex(item => item.UserId).HasDatabaseName("IX_Players_UserId")
                 .IsUnique().HasFilter("[MaTaiKhoan] IS NOT NULL");
-            player.HasOne<IdentityUser>().WithOne().HasForeignKey<Player>(item => item.UserId)
+            player.HasOne<ApplicationUser>().WithOne().HasForeignKey<Player>(item => item.UserId)
                 .HasConstraintName("FK_Players_AspNetUsers_UserId")
                 .OnDelete(DeleteBehavior.Restrict);
         });

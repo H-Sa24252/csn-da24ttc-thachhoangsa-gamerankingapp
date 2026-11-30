@@ -1,5 +1,7 @@
+using System.Data;
 using GameRanking.Web.Data;
 using GameRanking.Web.Models;
+using GameRanking.Web.Security;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,58 +9,72 @@ namespace GameRanking.Web.Services;
 
 public sealed class MatchSimulation(GameRankingDbContext db)
 {
-    public async Task<MatchSimulationResult?> SimulateAsync(MatchSimulationInput input, Guid requestId,
+    internal IQueryable<Player> EligiblePlayers() =>
+        db.Players.Where(player => player.UserId == null ||
+            db.Users.Any(user => user.Id == player.UserId && !user.IsAdministrativelyLocked &&
+                db.UserRoles.Count(membership => membership.UserId == user.Id) == 1 &&
+                (from membership in db.UserRoles
+                 join role in db.Roles on membership.RoleId equals role.Id
+                 where membership.UserId == user.Id && role.Name == IdentityAccess.Player
+                 select membership).Any()));
+
+    public async Task<MatchSimulationResult?> SimulateAsync(string userId, int opponentId, Guid requestId,
         CancellationToken cancellationToken)
     {
-        if (input.FirstPlayerId == input.SecondPlayerId)
-            return null;
-
         const int maxAttempts = 4;
         for (var attempt = 1; ; attempt++)
         {
-            var existing = await db.Matches.AsNoTracking()
-                .SingleOrDefaultAsync(match => match.RequestId == requestId, cancellationToken);
-            var players = await db.Players.Where(player => player.PlayerId == input.FirstPlayerId ||
-                player.PlayerId == input.SecondPlayerId).ToDictionaryAsync(player => player.PlayerId, cancellationToken);
-            if (players.Count != 2)
-                return null;
-
-            if (existing is not null)
-            {
-                return players.TryGetValue(existing.WinnerPlayerId, out var previousWinner) &&
-                    players.TryGetValue(existing.LoserPlayerId, out var previousLoser)
-                    ? new MatchSimulationResult(existing.MatchId, previousWinner.DisplayName, previousLoser.DisplayName)
-                    : null;
-            }
-
-            var firstWins = Random.Shared.Next(2) == 0;
-            var winner = players[firstWins ? input.FirstPlayerId : input.SecondPlayerId];
-            var loser = players[firstWins ? input.SecondPlayerId : input.FirstPlayerId];
-            var utcNow = DateTime.UtcNow;
-            ApplyAwards(winner, true, utcNow);
-            ApplyAwards(loser, false, utcNow);
-            var match = new Match
-            {
-                RequestId = requestId,
-                PlayedAtUtc = utcNow,
-                WinnerPlayerId = winner.PlayerId,
-                LoserPlayerId = loser.PlayerId
-            };
-            db.Matches.Add(match);
-
             try
             {
-                // EF Core saves the match and both rowversion-protected updates in one transaction.
+                await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+                var eligible = EligiblePlayers();
+                var current = await eligible.SingleOrDefaultAsync(player => player.UserId == userId, cancellationToken);
+                if (current is null || current.PlayerId == opponentId)
+                    return null;
+
+                var opponent = await eligible.SingleOrDefaultAsync(player => player.PlayerId == opponentId, cancellationToken);
+                if (opponent is null)
+                    return null;
+
+                var existing = await db.Matches.AsNoTracking()
+                    .SingleOrDefaultAsync(match => match.RequestId == requestId, cancellationToken);
+                if (existing is not null)
+                {
+                    var currentWon = existing.WinnerPlayerId == current.PlayerId && existing.LoserPlayerId == opponentId;
+                    var opponentWon = existing.WinnerPlayerId == opponentId && existing.LoserPlayerId == current.PlayerId;
+                    await transaction.CommitAsync(cancellationToken);
+                    return currentWon ? new(existing.MatchId, current.DisplayName, opponent.DisplayName)
+                        : opponentWon ? new(existing.MatchId, opponent.DisplayName, current.DisplayName) : null;
+                }
+
+                var currentWins = Random.Shared.Next(2) == 0;
+                var winner = currentWins ? current : opponent;
+                var loser = currentWins ? opponent : current;
+                var utcNow = DateTime.UtcNow;
+                ApplyAwards(winner, true, utcNow);
+                ApplyAwards(loser, false, utcNow);
+                var match = new Match
+                {
+                    RequestId = requestId,
+                    PlayedAtUtc = utcNow,
+                    WinnerPlayerId = winner.PlayerId,
+                    LoserPlayerId = loser.PlayerId
+                };
+                db.Matches.Add(match);
                 await db.SaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
                 return new MatchSimulationResult(match.MatchId, winner.DisplayName, loser.DisplayName);
             }
-            catch (DbUpdateException error) when (attempt < maxAttempts &&
-                (error is DbUpdateConcurrencyException || error.InnerException is SqlException { Number: 1205 or 2601 or 2627 }))
+            catch (Exception error) when (attempt < maxAttempts && IsRetryable(error))
             {
+                // A new transaction must read both eligibility checks again.
                 db.ChangeTracker.Clear();
             }
         }
     }
+
+    private static bool IsRetryable(Exception error) => error is DbUpdateConcurrencyException ||
+        (error as SqlException ?? error.InnerException as SqlException) is { Number: 1205 or 2601 or 2627 };
 
     private static void ApplyAwards(Player player, bool won, DateTime utcNow)
     {

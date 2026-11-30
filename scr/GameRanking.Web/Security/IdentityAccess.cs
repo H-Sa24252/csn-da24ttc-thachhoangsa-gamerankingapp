@@ -1,3 +1,4 @@
+using GameRanking.Web.Models;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication;
@@ -32,6 +33,18 @@ internal static class IdentityAccess
             return;
         }
 
+        if (context.Principal?.IsInRole(Player) == true)
+        {
+            var signIn = context.HttpContext.RequestServices.GetRequiredService<SignInManager<ApplicationUser>>();
+            var user = await signIn.ValidateSecurityStampAsync(context.Principal);
+            if (user is null || user.IsAdministrativelyLocked)
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
+                return;
+            }
+        }
+
         await SecurityStampValidator.ValidatePrincipalAsync(context);
     }
 
@@ -40,10 +53,10 @@ internal static class IdentityAccess
 }
 
 internal sealed class VersionedPrincipalFactory(
-    UserManager<IdentityUser> users, RoleManager<IdentityRole> roles, IOptions<IdentityOptions> options)
-    : UserClaimsPrincipalFactory<IdentityUser, IdentityRole>(users, roles, options)
+    UserManager<ApplicationUser> users, RoleManager<IdentityRole> roles, IOptions<IdentityOptions> options)
+    : UserClaimsPrincipalFactory<ApplicationUser, IdentityRole>(users, roles, options)
 {
-    protected override async Task<ClaimsIdentity> GenerateClaimsAsync(IdentityUser user)
+    protected override async Task<ClaimsIdentity> GenerateClaimsAsync(ApplicationUser user)
     {
         var identity = await base.GenerateClaimsAsync(user);
         foreach (var claim in identity.FindAll(IdentityAccess.VersionClaim).ToArray())
@@ -57,7 +70,7 @@ internal sealed class VersionedPrincipalFactory(
 
 internal sealed record ExclusiveRoleRequirement(string Role) : IAuthorizationRequirement;
 
-internal sealed class ExclusiveRoleHandler(UserManager<IdentityUser> users)
+internal sealed class ExclusiveRoleHandler(UserManager<ApplicationUser> users)
     : AuthorizationHandler<ExclusiveRoleRequirement>
 {
     protected override async Task HandleRequirementAsync(
@@ -72,7 +85,7 @@ internal sealed class ExclusiveRoleHandler(UserManager<IdentityUser> users)
             return;
 
         var user = await users.GetUserAsync(context.User);
-        if (user is not null && IdentityAccess.HasOnlyRole(await users.GetRolesAsync(user), requirement.Role))
+        if (user is not null && (requirement.Role != IdentityAccess.Player || !user.IsAdministrativelyLocked) && IdentityAccess.HasOnlyRole(await users.GetRolesAsync(user), requirement.Role))
             context.Succeed(requirement);
     }
 }

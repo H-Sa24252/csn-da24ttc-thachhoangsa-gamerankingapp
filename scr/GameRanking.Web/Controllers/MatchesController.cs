@@ -8,6 +8,7 @@ using GameRanking.Web.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace GameRanking.Web.Controllers;
@@ -20,21 +21,31 @@ public sealed class MatchesController(GameRankingDbContext db, MatchSimulation s
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        await LoadPlayersAsync(cancellationToken);
-        return View(new MatchSimulationInput { RequestId = Guid.NewGuid() });
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null)
+            return Challenge();
+
+        return await LoadPlayersAsync(userId, cancellationToken)
+            ? View(new MatchSimulationInput { RequestId = Guid.NewGuid() })
+            : NotFound();
     }
 
     [HttpPost]
-    public async Task<IActionResult> Index(MatchSimulationInput input, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index([FromForm] MatchSimulationInput input, CancellationToken cancellationToken)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userId is null)
             return Challenge();
 
+        var form = await Request.ReadFormAsync(cancellationToken);
+        if (form.Keys.Any(key => key.Equals("FirstPlayerId", StringComparison.OrdinalIgnoreCase) ||
+                                 key.Equals("input.FirstPlayerId", StringComparison.OrdinalIgnoreCase) ||
+                                 key.Equals("PlayerId", StringComparison.OrdinalIgnoreCase) ||
+                                 key.Equals("input.PlayerId", StringComparison.OrdinalIgnoreCase)))
+            return BadRequest("Hồ sơ chính chủ được xác định từ phiên đăng nhập.");
+
         if (input.RequestId == Guid.Empty)
             ModelState.AddModelError("", "Biểu mẫu không hợp lệ. Tải lại trang và thử lại.");
-        if (input.FirstPlayerId > 0 && input.FirstPlayerId == input.SecondPlayerId)
-            ModelState.AddModelError("", "Hãy chọn hai người chơi khác nhau.");
 
         if (ModelState.IsValid)
         {
@@ -42,7 +53,7 @@ public sealed class MatchesController(GameRankingDbContext db, MatchSimulation s
             var requestId = new Guid(hash.AsSpan(0, 16));
             try
             {
-                var result = await simulation.SimulateAsync(input, requestId, cancellationToken);
+                var result = await simulation.SimulateAsync(userId, input.OpponentPlayerId, requestId, cancellationToken);
                 if (result is not null)
                 {
                     ViewData["Result"] = result;
@@ -51,25 +62,32 @@ public sealed class MatchesController(GameRankingDbContext db, MatchSimulation s
                 }
                 else
                 {
-                    ModelState.AddModelError("", "Cặp người chơi không tồn tại hoặc biểu mẫu đã được dùng cho một cặp khác.");
+                    ModelState.AddModelError("", "Người tham gia không hợp lệ hoặc biểu mẫu đã được dùng cho một cặp khác.");
                 }
             }
-            catch (Exception error) when (error is DbUpdateException or OverflowException)
+            catch (Exception error) when (error is DbUpdateException or SqlException or OverflowException)
             {
-                logger.LogWarning(error, "Không thể lưu trận mô phỏng.");
+                logger.LogWarning("Không thể lưu trận mô phỏng ({ErrorType}).", error.GetType().Name);
                 ModelState.AddModelError("", "Chưa thể lưu kết quả. Bạn có thể thử lại với cùng biểu mẫu.");
             }
         }
 
-        await LoadPlayersAsync(cancellationToken);
-        return View(input);
+        return await LoadPlayersAsync(userId, cancellationToken) ? View(input) : NotFound();
     }
 
-    private async Task LoadPlayersAsync(CancellationToken cancellationToken)
+    private async Task<bool> LoadPlayersAsync(string userId, CancellationToken cancellationToken)
     {
-        ViewBag.Players = await db.Players.AsNoTracking().OrderBy(player => player.DisplayName)
-            .ThenBy(player => player.PlayerId)
-            .Select(player => new SelectListItem(player.DisplayName + " (#" + player.PlayerId + ")",
-                player.PlayerId.ToString())).ToListAsync(cancellationToken);
+        var player = await db.Players.AsNoTracking().Where(item => item.UserId == userId)
+            .Select(item => new { item.PlayerId, item.DisplayName }).SingleOrDefaultAsync(cancellationToken);
+        if (player is null)
+            return false;
+
+        ViewData["CurrentPlayer"] = $"{player.DisplayName} (#{player.PlayerId})";
+        ViewBag.Players = await simulation.EligiblePlayers().AsNoTracking()
+            .Where(item => item.PlayerId != player.PlayerId).OrderBy(item => item.DisplayName)
+            .ThenBy(item => item.PlayerId)
+            .Select(item => new SelectListItem(item.DisplayName + " (#" + item.PlayerId + ")",
+                item.PlayerId.ToString())).ToListAsync(cancellationToken);
+        return true;
     }
 }

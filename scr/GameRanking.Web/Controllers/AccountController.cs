@@ -11,8 +11,8 @@ namespace GameRanking.Web.Controllers;
 
 public sealed class AccountController(
     GameRankingDbContext db,
-    UserManager<IdentityUser> users,
-    SignInManager<IdentityUser> signIn) : Controller
+    UserManager<ApplicationUser> users,
+    SignInManager<ApplicationUser> signIn) : Controller
 {
     [HttpGet]
     public IActionResult Register() => User.Identity?.IsAuthenticated == true
@@ -28,7 +28,7 @@ public sealed class AccountController(
             return View(input);
 
         var email = input.Email.Trim();
-        var user = new IdentityUser { UserName = email, Email = email };
+        var user = new ApplicationUser { UserName = email, Email = email };
         await using var transaction = await db.Database.BeginTransactionAsync();
         try
         {
@@ -79,7 +79,7 @@ public sealed class AccountController(
         {
             var roles = await users.GetRolesAsync(user);
             var admin = IdentityAccess.HasOnlyRole(roles, IdentityAccess.Admin);
-            if (admin || IdentityAccess.HasOnlyRole(roles, IdentityAccess.Player))
+            if (admin || (!user.IsAdministrativelyLocked && IdentityAccess.HasOnlyRole(roles, IdentityAccess.Player)))
             {
                 var result = await signIn.PasswordSignInAsync(user, input.Password, false, lockoutOnFailure: true);
                 if (result.Succeeded)

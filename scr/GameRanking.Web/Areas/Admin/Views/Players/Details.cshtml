@@ -1,0 +1,22 @@
+@model GameRanking.Web.Areas.Admin.Controllers.PlayerRow
+@{ ViewData["Title"] = "Chi tiết người chơi"; }
+<h1>@Model.DisplayName</h1>
+<dl>
+    <dt>Mã người chơi</dt><dd>@Model.Id</dd>
+    <dt>Nguồn hồ sơ</dt><dd>@Model.Source</dd>
+    <dt>Khóa quản trị</dt><dd>@Model.LockStatus</dd>
+    @if (Model.UserId is not null)
+    {
+        <dt>Tài khoản</dt><dd><a asp-controller="Accounts" asp-action="Details" asp-route-id="@Model.UserId">Chi tiết tài khoản</a></dd>
+    }
+    <dt>Tổng điểm</dt><dd>@Model.TotalScore</dd>
+    <dt>EXP</dt><dd>@Model.TotalExp</dd>
+    <dt>Cấp độ</dt><dd>@Model.Level</dd>
+    <dt>Thắng</dt><dd>@Model.Wins</dd>
+    <dt>Thua</dt><dd>@Model.Losses</dd>
+    <dt>Tổng trận</dt><dd>@Model.TotalMatches</dd>
+    <dt>Tỷ lệ thắng</dt><dd>@Model.WinRate.ToString("P1")</dd>
+    <dt>Thời điểm đạt điểm UTC</dt><dd>@Model.ScoreReachedAtUtc.ToString("u")</dd>
+    <dt>Thời điểm đạt EXP UTC</dt><dd>@Model.ExpReachedAtUtc.ToString("u")</dd>
+</dl>
+<p><a asp-action="Index">Danh sách người chơi</a></p>

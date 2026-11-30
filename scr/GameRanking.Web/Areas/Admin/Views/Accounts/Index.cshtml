@@ -1,0 +1,20 @@
+@model IReadOnlyList<GameRanking.Web.Areas.Admin.Controllers.AccountRow>
+@{ ViewData["Title"] = "Tài khoản"; var now = DateTimeOffset.UtcNow; }
+<h1>Tài khoản</h1>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead><tr><th>Email</th><th>Vai trò</th><th>Khóa quản trị</th><th>Khóa tạm</th><th>Hồ sơ</th></tr></thead>
+        <tbody>
+        @foreach (var account in Model)
+        {
+            <tr>
+                <td><a asp-action="Details" asp-route-id="@account.Id">@(account.Email ?? account.Id)</a></td>
+                <td>@string.Join(", ", account.Roles)</td>
+                <td>@(account.IsAdministrativelyLocked ? "Đang khóa" : "Đang mở")</td>
+                <td>@(account.LockoutEnd > now ? "Đang khóa tạm" : "—")</td>
+                <td>@(account.PlayerId?.ToString() ?? "—")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
