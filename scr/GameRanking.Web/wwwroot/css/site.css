@@ -29,3 +29,105 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+.rankings {
+  --ranking-ink: #172b3d;
+  --ranking-accent: #075b50;
+  --ranking-line: #d7e1e8;
+}
+
+.rankings-title {
+  margin: 0 0 1rem;
+  color: var(--ranking-ink);
+  font-size: clamp(1.65rem, 4vw, 2.25rem);
+  font-weight: 700;
+}
+
+.rankings-filters .form-label {
+  margin-bottom: .3rem;
+  font-weight: 600;
+}
+
+.rankings-filters :is(.form-control, .form-select, .btn) {
+  min-height: 44px;
+}
+
+.rankings-scroll {
+  border: 1px solid var(--ranking-line);
+  border-radius: .65rem;
+}
+
+.rankings-scroll:focus-visible {
+  outline: 3px solid var(--ranking-accent);
+  outline-offset: 2px;
+}
+
+.rankings-scroll-help {
+  display: none;
+}
+
+.rankings-table {
+  --bs-table-color: var(--ranking-ink);
+  --bs-table-border-color: var(--ranking-line);
+  margin-bottom: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.rankings-table :is(th, td) {
+  padding: .75rem;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.rankings-table thead {
+  --bs-table-bg: #eaf0f5;
+}
+
+.rankings-table tbody tr:nth-child(even) {
+  --bs-table-bg: #f4f7fa;
+}
+
+.rankings-table tr > :nth-child(2) {
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 9rem;
+}
+
+.rankings-table tr > :only-child {
+  text-align: start;
+  white-space: normal;
+}
+
+.rankings-score .rankings-table tr > :nth-child(3),
+.rankings-level .rankings-table tr > :nth-child(4),
+.rankings-level .rankings-table tr > :nth-child(5) {
+  --bs-table-bg: #e2f3ee;
+  --bs-table-color: var(--ranking-accent);
+  font-weight: 700;
+}
+
+@media (max-width: 991.98px) {
+  .rankings-scroll-help {
+    display: block;
+    margin-bottom: .5rem;
+    color: #435569;
+  }
+
+  .rankings-table :is(th, td) {
+    padding-inline: .55rem;
+  }
+
+  .rankings-table tr > :first-child:not(:only-child) {
+    position: sticky;
+    left: 0;
+    width: 4rem;
+    min-width: 4rem;
+  }
+
+  .rankings-table tr > :nth-child(2) {
+    position: sticky;
+    left: 4rem;
+    width: 9rem;
+    box-shadow: 2px 0 0 var(--ranking-line);
+  }
+}

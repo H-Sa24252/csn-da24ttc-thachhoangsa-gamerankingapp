@@ -2,14 +2,18 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using GameRanking.Web.Models;
 
+using GameRanking.Web.Data;
+using GameRanking.Web.Services;
+
 namespace GameRanking.Web.Controllers;
 
-public class HomeController : Controller
+public class HomeController(GameRankingDbContext db) : Controller
 {
-    public IActionResult Index()
-    {
-        return View();
-    }
+    public async Task<IActionResult> Index(CancellationToken cancellationToken) =>
+        View(await RankingStatistics.ReadAsync(db, cancellationToken));
+
+    [HttpGet]
+    public IActionResult GameInfo() => View();
 
     public IActionResult Privacy()
     {

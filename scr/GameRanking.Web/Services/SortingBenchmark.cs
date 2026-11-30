@@ -26,8 +26,7 @@ public static class SortingBenchmark
             || !Enum.IsDefined(input.Criterion) || !Enum.IsDefined(input.Data))
             throw new ArgumentException("Cấu hình thử nghiệm không hợp lệ.", nameof(input));
 
-        var criteria = PlayerRanking.Criteria(input.Criterion);
-        var order = PlayerRanking.DisplayOrder(criteria);
+        var order = PlayerRanking.Order(input.Criterion);
         var original = Generate(input, order);
         var snapshot = (PublicPlayer[])original.Clone();
         var expected = ReferenceRanking(original, input.Criterion);
@@ -51,7 +50,7 @@ public static class SortingBenchmark
                 var start = Stopwatch.GetTimestamp();
                 selected[index].Sort(working, order);
                 samples[index, run] = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-                correct[index] &= expected.SequenceEqual(PlayerRanking.AssignRanks(working, criteria));
+                correct[index] &= expected.SequenceEqual(PlayerRanking.AssignRanks(working));
             }
         }
 
@@ -75,7 +74,7 @@ public static class SortingBenchmark
             var scoreTime = epoch.AddMinutes(random.Next(manyTies ? 2 : 12));
             var expTime = epoch.AddMinutes(random.Next(manyTies ? 2 : 12));
 
-            // Hai hồ sơ đầu bảo đảm có nhóm đồng hạng ở cả hai tiêu chí.
+            // Hai hồ sơ đầu bảo đảm trùng các khóa thành tích và thời điểm ở cả hai bảng.
             players[i] = i == 1
                 ? players[0] with { PlayerId = i + 1, DisplayName = $"Người chơi thử {i + 1}" }
                 : new PublicPlayer(i + 1, $"Người chơi thử {i + 1}", score, exp, 0, 0, scoreTime, expTime);
@@ -104,18 +103,10 @@ public static class SortingBenchmark
             Key = criterion == RankingCriterion.Score
                 ? (-(long)player.TotalScore, 0, player.ScoreReachedAtUtc)
                 : (-(1L + player.TotalExp / 500), -player.TotalExp, player.ExpReachedAtUtc)
-        }).OrderBy(row => row.Key).ThenBy(row => row.Player.PlayerId);
+        }).OrderBy(row => row.Key)
+            .ThenBy(row => row.Player.DisplayName, PlayerRanking.DisplayNameComparer)
+            .ThenBy(row => row.Player.PlayerId);
 
-        (long, int, DateTime)? previous = null;
-        var rank = 0;
-        var reference = new List<RankedPlayer>(original.Length);
-        foreach (var row in keyed)
-        {
-            if (previous != row.Key)
-                rank++;
-            previous = row.Key;
-            reference.Add(new RankedPlayer(rank, row.Player));
-        }
-        return reference.ToArray();
+        return keyed.Select((row, index) => new RankedPlayer(index + 1, row.Player)).ToArray();
     }
 }

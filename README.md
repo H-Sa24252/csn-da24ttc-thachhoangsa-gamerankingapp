@@ -22,11 +22,11 @@
 
 | Vai trò | Chức năng |
 | --- | --- |
-| Khách | Xem trang chủ, hai bảng xếp hạng và trang thực nghiệm. Có thể đăng ký tài khoản Player hoặc đăng nhập. |
-| Player | Xem và sửa tên trên hồ sơ cá nhân, xem thành tích và lịch sử với nhãn Đã sửa hoặc Đã hủy, mô phỏng bằng hồ sơ chính chủ và chọn một đối thủ hợp lệ, đăng xuất. |
-| Admin | Vào Dashboard, quản lý tài khoản và hồ sơ, xem lịch sử trận toàn hệ thống, đảo kết quả thắng/thua, hủy mềm trận và tra cứu nhật ký. Xem các trang công khai và đăng xuất. |
+| Khách | Xem thống kê tổng quan, tìm theo tên và lọc Top-N trên hai bảng xếp hạng, xem thông tin trò chơi và trang thực nghiệm. Có thể đăng ký tài khoản Player hoặc đăng nhập. |
+| Player | Xem và sửa tên trên hồ sơ cá nhân, xem thành tích và lịch sử với nhãn Đã sửa hoặc Đã hủy, dùng các trang công khai như Khách, mô phỏng bằng hồ sơ chính chủ và chọn một đối thủ hợp lệ, đăng xuất. |
+| Admin | Xem thống kê chi tiết trên Dashboard, quản lý tài khoản và hồ sơ, xem lịch sử trận toàn hệ thống, đảo kết quả thắng/thua, hủy mềm trận và tra cứu nhật ký. Xem các trang công khai và đăng xuất. |
 
-Hai bảng xếp hạng dùng Merge Sort và Dense Ranking, cập nhật định kỳ khi trang đang mở. Mô phỏng chọn ngẫu nhiên người thắng và lưu kết quả, điểm, EXP cho cả hai người chơi. Hệ thống xác định người chơi chính chủ từ phiên đăng nhập. Hồ sơ mẫu vẫn là đối thủ hợp lệ. Khóa quản trị vô hiệu phiên Player và loại hồ sơ khỏi danh sách đối thủ; hồ sơ vẫn xuất hiện trên hai bảng xếp hạng. Khi Admin sửa hoặc hủy trận, hệ thống tính lại thành tích của hai người tham gia. Trận hủy vẫn hiện trong lịch sử Player và thưởng 0 điểm, 0 EXP. Tìm kiếm và Top-N thuộc lộ trình sau.
+Hai bảng dùng Merge Sort và đánh hạng liên tiếp từ 1 (Ordinal Ranking). Bảng tổng điểm xét tổng điểm giảm dần rồi thời điểm đạt điểm tăng dần. Bảng cấp độ xét cấp độ và EXP giảm dần rồi thời điểm đạt EXP tăng dần. Khi các tiêu chí trên bằng nhau, cả hai bảng xét tên hiển thị tăng dần theo tiếng Việt, bỏ qua hoa/thường và giữ dấu, rồi đến mã hồ sơ tăng dần. Mô phỏng chọn ngẫu nhiên người thắng và lưu kết quả, điểm, EXP cho cả hai người chơi. Hệ thống xác định người chơi chính chủ từ phiên đăng nhập. Hồ sơ mẫu vẫn là đối thủ hợp lệ. Khóa quản trị vô hiệu phiên Player và loại hồ sơ khỏi danh sách đối thủ; hồ sơ vẫn xuất hiện trên hai bảng xếp hạng. Khi Admin sửa hoặc hủy trận, hệ thống tính lại thành tích của hai người tham gia. Trận hủy vẫn hiện trong lịch sử Player và thưởng 0 điểm, 0 EXP. Tìm kiếm theo một phần tên hiển thị và lọc Top 3, Top 5 hoặc Top 10 có thể dùng cùng nhau. Kết quả giữ hạng toàn hệ thống và Live Update giữ bộ lọc đã áp dụng.
 
 ## Chạy website V02
 
@@ -39,7 +39,7 @@ dotnet build GameRanking.slnx -c Release
 dotnet run --project scr/GameRanking.Web -c Release --no-build --no-launch-profile -- web --environment Development --urls http://127.0.0.1:5052
 ```
 
-Mở [website V02](http://127.0.0.1:5052). Admin mở menu **Trận đấu**, chọn trận, nhập lý do và chọn đảo kết quả hoặc hủy mềm. Player xem kết quả và trạng thái trong lịch sử cá nhân.
+Mở [website V02](http://127.0.0.1:5052). Trang chủ hiển thị số hồ sơ, trận hiệu lực, tổng điểm, tổng EXP và người dẫn đầu hai bảng. Admin Dashboard bổ sung số liệu tài khoản, hồ sơ, trận hủy và thao tác sửa/hủy. Mục **Thông tin trò chơi** giải thích luật, cách tính cấp độ và xếp hạng. Admin mở menu **Trận đấu**, chọn trận, nhập lý do và chọn đảo kết quả hoặc hủy mềm. Player xem kết quả và trạng thái trong lịch sử cá nhân.
 
 ## Chạy trên Chat 13 QA
 
@@ -53,7 +53,7 @@ dotnet run --project scr/GameRanking.Web -c Release --no-build --no-launch-profi
 
 Mở [website QA](http://127.0.0.1:5054). Thoát phiên PowerShell để kết thúc cấu hình QA.
 
-V0.2 chưa có thao tác phục hồi trận đã hủy. Mốc ước lệ có thể ảnh hưởng thứ tự nhóm 0 điểm hoặc 0 EXP. Kiểm thử HTTP có phiên Admin và Player thật được chuyển sang đợt nghiệm thu Chat 15.
+V0.2 chưa có thao tác phục hồi trận đã hủy. Mốc ước lệ có thể ảnh hưởng thứ tự nhóm 0 điểm hoặc 0 EXP. Kiểm thử HTTP có phiên Admin và Player thật, đối chiếu Dashboard với trận hủy và thao tác Live Update trực tiếp trên trình duyệt được chuyển sang nghiệm thu Chat 15. Chat 14 đã kiểm tra Live Update bằng JavaScript gửi HTTP thật với DOM mô phỏng.
 
 ## Khởi tạo một lần và chuyển đổi dữ liệu cũ
 

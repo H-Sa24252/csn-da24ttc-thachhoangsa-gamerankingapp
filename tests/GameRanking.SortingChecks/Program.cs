@@ -9,11 +9,19 @@ PublicPlayer[] fixture =
     new(4, "B", 100, 600, 0, 0, epoch, later),
     new(3, "C", 90, 600, 0, 0, epoch, epoch),
     new(2, "D", 100, 499, 0, 0, epoch, epoch),
-    new(1, "E", 80, 600, 0, 0, later, epoch)
+    new(1, "E", 80, 600, 0, 0, later, epoch),
+    new(9, "Ánh", 100, 600, 0, 0, epoch, epoch),
+    new(8, "Ánh", 100, 600, 0, 0, epoch, epoch),
+    new(7, "ánh", 100, 600, 0, 0, epoch, epoch),
+    new(6, "Anh", 100, 600, 0, 0, epoch, epoch)
 ];
 
-CheckRanks(PlayerRanking.ByScore((PublicPlayer[])fixture.Clone()), [2, 4, 5, 3, 1], [1, 1, 2, 3, 4]);
-CheckRanks(PlayerRanking.ByLevel((PublicPlayer[])fixture.Clone()), [1, 3, 4, 5, 2], [1, 1, 2, 3, 4]);
+int[] scoreIds = [6, 7, 8, 9, 4, 2, 5, 3, 1];
+int[] levelIds = [6, 7, 8, 9, 3, 1, 4, 5, 2];
+CheckRanks(PlayerRanking.ByScore((PublicPlayer[])fixture.Clone()), scoreIds);
+CheckRanks(PlayerRanking.ByLevel((PublicPlayer[])fixture.Clone()), levelIds);
+Require(PlayerRanking.NameContains("Người chơi Ánh", "ánh") &&
+    !PlayerRanking.NameContains("Người chơi Ánh", "anh"), "Tìm tên theo hoa/thường và dấu");
 
 var sorterMethods = new Action<PublicPlayer[], Comparison<PublicPlayer>>[]
 {
@@ -28,12 +36,9 @@ foreach (var sort in sorterMethods)
                      fixture.Reverse().ToArray(), [fixture[0], fixture[0], fixture[0]] })
         {
             var snapshot = (PublicPlayer[])input.Clone();
-            var expected = input.OrderBy(p => Key(p, criterion)).ThenBy(p => p.PlayerId).ToArray();
-            Comparison<PublicPlayer> order = (a, b) =>
-            {
-                var comparison = Key(a, criterion).CompareTo(Key(b, criterion));
-                return comparison != 0 ? comparison : a.PlayerId.CompareTo(b.PlayerId);
-            };
+            var ids = criterion == RankingCriterion.Score ? scoreIds : levelIds;
+            var expected = input.OrderBy(player => Array.IndexOf(ids, player.PlayerId));
+            var order = PlayerRanking.Order(criterion);
             var working = (PublicPlayer[])input.Clone();
             sort(working, order);
             Require(working.SequenceEqual(expected) && input.SequenceEqual(snapshot),
@@ -62,14 +67,9 @@ Require(quickStress.Select(player => player.PlayerId).Distinct().Count() == quic
     "Quick Sort 100.000 khóa bằng nhau");
 Console.WriteLine("PASS 2 bảng chính, 48 kết quả benchmark và 2 ca Quick Sort lớn.");
 
-static (int, int, DateTime) Key(PublicPlayer player, RankingCriterion criterion) =>
-    criterion == RankingCriterion.Score
-        ? (-player.TotalScore, 0, player.ScoreReachedAtUtc)
-        : (-player.Level, -player.TotalExp, player.ExpReachedAtUtc);
-
-static void CheckRanks(IReadOnlyList<RankedPlayer> rows, int[] ids, int[] ranks) =>
+static void CheckRanks(IReadOnlyList<RankedPlayer> rows, int[] ids) =>
     Require(rows.Select(row => row.Player.PlayerId).SequenceEqual(ids)
-        && rows.Select(row => row.Rank).SequenceEqual(ranks), "Thứ tự và Dense Ranking");
+        && rows.Select(row => row.Rank).SequenceEqual(Enumerable.Range(1, ids.Length)), "Thứ tự và Ordinal Ranking");
 
 static void Require(bool passed, string name)
 {

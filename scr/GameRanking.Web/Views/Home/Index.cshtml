@@ -1,3 +1,4 @@
+@model GameRanking.Web.Services.RankingStatistics
 @{
     ViewData["Title"] = "Trang chủ";
 }
@@ -5,3 +6,8 @@
 <p>Tra cứu thành tích người chơi trong trò chơi mô phỏng.</p>
 <a class="btn btn-primary" asp-controller="Rankings" asp-action="Score">Xem bảng tổng điểm</a>
 <a class="btn btn-outline-primary" asp-controller="Rankings" asp-action="Level">Xem bảng cấp độ</a>
+
+<section class="mt-4">
+    <h2 class="h4">Thống kê hệ thống</h2>
+    <partial name="_RankingStatistics" model="Model" />
+</section>

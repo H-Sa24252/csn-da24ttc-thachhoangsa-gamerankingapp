@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Thông tin trò chơi";
+}
+<h1>Thông tin trò chơi</h1>
+<p>GameRanking mô phỏng các trận đấu để quản lý kết quả, theo dõi thành tích và minh họa các thuật toán sắp xếp.</p>
+
+<h2 class="h4">Luật thi đấu và phần thưởng</h2>
+<p>Mỗi trận có đúng hai người chơi khác nhau. Một người thắng, một người thua. Không có kết quả hòa.</p>
+<ul>
+    <li>Thắng nhận 50 điểm và 100 EXP.</li>
+    <li>Thua nhận 5 điểm và 20 EXP.</li>
+</ul>
+<p>Điểm và EXP được tính độc lập. Cấp độ bằng 1 cộng phần nguyên của tổng EXP chia cho 500.</p>
+
+<h2 class="h4">Quy tắc xếp hạng</h2>
+<ul>
+    <li>Bảng tổng điểm xét tổng điểm giảm dần, rồi thời điểm đạt tổng điểm tăng dần.</li>
+    <li>Bảng cấp độ xét cấp độ giảm dần, tổng EXP giảm dần, rồi thời điểm đạt EXP tăng dần.</li>
+</ul>
+<p>Khi các tiêu chí trên bằng nhau, cả hai bảng đều xét tên hiển thị tăng dần theo thứ tự tiếng Việt, có phân biệt dấu và bỏ qua hoa/thường. Nếu tên vẫn bằng nhau, xét mã hồ sơ tăng dần. Hạng được đánh liên tiếp từ 1.</p>
+<p>Merge Sort chia danh sách thành các phần nhỏ, sắp xếp từng phần rồi trộn chúng lại theo quy tắc của bảng. Trang <a asp-controller="SortingBenchmark" asp-action="Index">Thử nghiệm thuật toán</a> so sánh Merge Sort với năm thuật toán khác trên dữ liệu giả lập.</p>

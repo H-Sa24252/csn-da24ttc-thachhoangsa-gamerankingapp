@@ -1,19 +1,46 @@
-@model IReadOnlyList<RankedPlayer>
-<h1>@ViewData["Title"]</h1>
-<div class="table-responsive">
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr>
-                <th scope="col">Hạng</th><th scope="col">Người chơi</th><th scope="col">Điểm</th>
-                <th scope="col">Cấp độ</th><th scope="col">EXP</th><th scope="col">Thắng</th>
-                <th scope="col">Thua</th><th scope="col">Tổng số trận</th><th scope="col">Tỷ lệ thắng</th>
-            </tr>
-        </thead>
-        <tbody id="ranking-rows" data-refresh-url="@Url.Action(null, new { rows = true })">
-            <partial name="_Rows" model="Model" />
-        </tbody>
-    </table>
-</div>
+@model GameRanking.Web.Controllers.RankingViewModel
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isLevel = string.Equals(action, "Level", StringComparison.OrdinalIgnoreCase);
+}
+<section class="rankings @(isLevel ? "rankings-level" : "rankings-score")" aria-labelledby="ranking-title">
+    <h1 id="ranking-title" class="rankings-title">@ViewData["Title"]</h1>
+    <form method="get" action="@Url.Action(action)" class="rankings-filters row g-2 align-items-end mb-3">
+        <div class="col-sm-5">
+            <label for="q" class="form-label">Tên hiển thị</label>
+            <input id="q" name="q" value="@Model.Query" type="search" class="form-control" />
+        </div>
+        <div class="col-sm-3">
+            <label for="top" class="form-label">Phạm vi xếp hạng</label>
+            <select id="top" name="top" class="form-select">
+                <option value="">Tất cả</option>
+                <option value="3" selected="@(Model.Top == 3)">Top 3</option>
+                <option value="5" selected="@(Model.Top == 5)">Top 5</option>
+                <option value="10" selected="@(Model.Top == 10)">Top 10</option>
+            </select>
+        </div>
+        <div class="col-12 col-sm-auto d-flex flex-wrap gap-2">
+            <button class="btn btn-primary" type="submit">Lọc</button>
+            <a class="btn btn-outline-secondary" href="@Url.Action(action)">Đặt lại</a>
+        </div>
+    </form>
+    <p id="ranking-scroll-help" class="rankings-scroll-help">Cuộn ngang trong bảng để xem thêm chỉ số.</p>
+    <div class="table-responsive rankings-scroll" role="region" tabindex="0"
+         aria-labelledby="ranking-title" aria-describedby="ranking-scroll-help">
+        <table class="table rankings-table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Hạng</th><th scope="col">Người chơi</th><th scope="col">Điểm</th>
+                    <th scope="col">Cấp độ</th><th scope="col">EXP</th><th scope="col">Thắng</th>
+                    <th scope="col">Thua</th><th scope="col">Tổng số trận</th><th scope="col">Tỷ lệ thắng</th>
+                </tr>
+            </thead>
+            <tbody id="ranking-rows" data-refresh-url="@Url.Action(action, new { rows = true, q = Model.Query, top = Model.Top })">
+                <partial name="_Rows" model="Model.Rows" />
+            </tbody>
+        </table>
+    </div>
+</section>
 @section Scripts {
     <script src="~/js/ranking-refresh.js" asp-append-version="true"></script>
 }

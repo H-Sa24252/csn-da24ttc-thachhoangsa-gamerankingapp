@@ -1,21 +1,28 @@
+using System.Globalization;
 using GameRanking.Web.Models;
 
 namespace GameRanking.Web.Services;
 
 public static class PlayerRanking
 {
+    private static readonly CultureInfo NameCulture = CultureInfo.GetCultureInfo("vi-VN");
+    internal static StringComparer DisplayNameComparer { get; } = StringComparer.Create(NameCulture, ignoreCase: true);
+
+    public static bool NameContains(string displayName, string query) =>
+        NameCulture.CompareInfo.IndexOf(displayName, query, CompareOptions.IgnoreCase) >= 0;
+
     public static IReadOnlyList<RankedPlayer> ByScore(PublicPlayer[] players) =>
-        Rank(players, CompareScore);
+        Rank(players, Order(RankingCriterion.Score));
 
     public static IReadOnlyList<RankedPlayer> ByLevel(PublicPlayer[] players) =>
-        Rank(players, CompareLevel);
+        Rank(players, Order(RankingCriterion.Level));
 
-    internal static Comparison<PublicPlayer> Criteria(RankingCriterion criterion) => criterion switch
+    public static Comparison<PublicPlayer> Order(RankingCriterion criterion) => WithNameAndId(criterion switch
     {
         RankingCriterion.Score => CompareScore,
         RankingCriterion.Level => CompareLevel,
         _ => throw new ArgumentOutOfRangeException(nameof(criterion))
-    };
+    });
 
     private static int CompareScore(PublicPlayer left, PublicPlayer right)
     {
@@ -33,29 +40,28 @@ public static class PlayerRanking
         return exp != 0 ? exp : left.ExpReachedAtUtc.CompareTo(right.ExpReachedAtUtc);
     }
 
-    internal static Comparison<PublicPlayer> DisplayOrder(Comparison<PublicPlayer> compare) =>
+    private static Comparison<PublicPlayer> WithNameAndId(Comparison<PublicPlayer> compare) =>
         (left, right) =>
         {
             var order = compare(left, right);
-            return order != 0 ? order : left.PlayerId.CompareTo(right.PlayerId);
+            if (order != 0)
+                return order;
+
+            var name = DisplayNameComparer.Compare(left.DisplayName, right.DisplayName);
+            return name != 0 ? name : left.PlayerId.CompareTo(right.PlayerId);
         };
 
     private static RankedPlayer[] Rank(PublicPlayer[] players, Comparison<PublicPlayer> compare)
     {
-        PlayerSorting.Merge(players, DisplayOrder(compare));
-        return AssignRanks(players, compare);
+        PlayerSorting.Merge(players, compare);
+        return AssignRanks(players);
     }
 
-    internal static RankedPlayer[] AssignRanks(PublicPlayer[] players, Comparison<PublicPlayer> compare)
+    internal static RankedPlayer[] AssignRanks(PublicPlayer[] players)
     {
         var results = new RankedPlayer[players.Length];
-        var rank = 0;
         for (var index = 0; index < players.Length; index++)
-        {
-            if (index == 0 || compare(players[index - 1], players[index]) != 0)
-                rank++;
-            results[index] = new RankedPlayer(rank, players[index]);
-        }
+            results[index] = new RankedPlayer(index + 1, players[index]);
         return results;
     }
 }

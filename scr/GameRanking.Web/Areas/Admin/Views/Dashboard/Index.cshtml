@@ -3,17 +3,22 @@
     ViewData["Title"] = "Tổng quan quản trị";
 }
 <h1 class="mb-4">Tổng quan quản trị</h1>
+<partial name="_RankingStatistics" model="Model.Overview" />
+
+<h2 class="h4">Tài khoản và hồ sơ</h2>
 <dl class="row g-3">
-    <div class="col-sm-4"><div class="border rounded bg-white p-4 h-100">
-        <dt>Tổng số tài khoản</dt>
-        <dd class="display-6 mb-0">@Model.Accounts</dd>
-    </div></div>
-    <div class="col-sm-4"><div class="border rounded bg-white p-4 h-100">
-        <dt>Tổng số hồ sơ người chơi</dt>
-        <dd class="display-6 mb-0">@Model.Players</dd>
-    </div></div>
-    <div class="col-sm-4"><div class="border rounded bg-white p-4 h-100">
-        <dt>Tổng số trận đấu (gồm trận đã hủy)</dt>
-        <dd class="display-6 mb-0">@Model.Matches</dd>
-    </div></div>
+    <div class="col-sm-4"><dt>Tổng số tài khoản</dt><dd>@Model.Accounts</dd></div>
+    <div class="col-sm-4"><dt>Tài khoản Admin</dt><dd>@Model.AdminAccounts</dd></div>
+    <div class="col-sm-4"><dt>Tài khoản Player</dt><dd>@Model.PlayerAccounts</dd></div>
+    <div class="col-sm-4"><dt>Hồ sơ liên kết tài khoản</dt><dd>@Model.LinkedProfiles</dd></div>
+    <div class="col-sm-4"><dt>Hồ sơ mẫu</dt><dd>@Model.SampleProfiles</dd></div>
+    <div class="col-sm-4"><dt>Player bị khóa quản trị</dt><dd>@Model.LockedPlayers</dd></div>
+</dl>
+
+<h2 class="h4">Trận đấu và lượt quản trị</h2>
+<dl class="row g-3">
+    <div class="col-sm-4"><dt>Tổng bản ghi trận đấu</dt><dd>@(Model.Overview.ActiveMatches + Model.CancelledMatches)</dd></div>
+    <div class="col-sm-4"><dt>Trận đã hủy</dt><dd>@Model.CancelledMatches</dd></div>
+    <div class="col-sm-4"><dt>Lượt sửa kết quả</dt><dd>@Model.Corrections</dd></div>
+    <div class="col-sm-4"><dt>Lượt hủy kết quả</dt><dd>@Model.Cancellations</dd></div>
 </dl>
