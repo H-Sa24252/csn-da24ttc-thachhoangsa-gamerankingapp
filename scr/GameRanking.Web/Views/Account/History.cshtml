@@ -1,17 +1,33 @@
 @model IReadOnlyList<MatchHistoryRow>
 @{
     ViewData["Title"] = "Lịch sử thi đấu";
+    var activeMatches = Model.Count(match => !match.IsCancelled);
+    var wins = Model.Count(match => !match.IsCancelled && match.Won);
+    var winRate = activeMatches == 0 ? 0m : (decimal)wins / activeMatches;
 }
-<h1>Lịch sử thi đấu</h1>
-<p><a asp-action="Profile">Về hồ sơ của tôi</a></p>
+<header class="arena-banner history-banner">
+    <img src="~/images/banners/history.webp" alt="" width="1200" height="300" />
+    <div><p class="rf-eyebrow">GameRanking · Hành trình thi đấu</p>
+    <h1>Lịch sử thi đấu</h1>
+    <p>Xem đối thủ, kết quả và phần thưởng từng trận.</p>
+    <a asp-action="Profile" class="btn rf-banner-link">Về hồ sơ của tôi</a></div>
+</header>
+<dl class="metrics mt-3">
+    <div><dt>Trận hiệu lực</dt><dd>@activeMatches</dd></div>
+    <div><dt>Thắng</dt><dd>@wins</dd></div>
+    <div><dt>Thua</dt><dd>@(activeMatches - wins)</dd></div>
+    <div><dt>Tỷ lệ thắng</dt><dd>@winRate.ToString("0.##%")</dd></div>
+</dl>
+<h2 class="mt-4">Nhật ký thi đấu</h2>
 @if (Model.Count == 0)
 {
     <p>Bạn chưa có trận đấu nào.</p>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped">
+    <p class="table-help">Cuộn ngang để xem đầy đủ các cột.</p>
+    <div class="table-responsive" role="region" tabindex="0" aria-label="Lịch sử thi đấu. Cuộn ngang để xem thêm cột.">
+        <table class="table table-striped rf-data-table">
             <thead>
                 <tr>
                     <th scope="col">Mã trận</th>
@@ -30,18 +46,18 @@ else
                     <td>@match.PlayedAtUtc.ToString("dd/MM/yyyy HH:mm:ss")</td>
                     <td>@match.Opponent</td>
                     <td>
-                        @(match.Won ? "Thắng" : "Thua")
+                        <span class="status-label @(match.Won ? "status-success" : "status-danger")"><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content(match.Won ? "~/images/icons/interface.svg#check" : "~/images/icons/interface.svg#close")"></use></svg> @(match.Won ? "Thắng" : "Thua")</span>
                         @if (match.IsCancelled)
                         {
-                            <span class="badge text-bg-secondary">Đã hủy</span>
+                            <span class="status-label">Đã hủy</span>
                         }
                         else if (match.IsCorrected)
                         {
-                            <span class="badge text-bg-info">Đã sửa</span>
+                            <span class="status-label status-warning">Đã sửa</span>
                         }
                     </td>
-                    <td>@(match.IsCancelled ? 0 : MatchAwards.Score(match.Won))</td>
-                    <td>@(match.IsCancelled ? 0 : MatchAwards.Exp(match.Won))</td>
+                    <td class="rf-number">@(match.IsCancelled ? 0 : MatchAwards.Score(match.Won))</td>
+                    <td class="rf-number">@(match.IsCancelled ? 0 : MatchAwards.Exp(match.Won))</td>
                 </tr>
             }
             </tbody>

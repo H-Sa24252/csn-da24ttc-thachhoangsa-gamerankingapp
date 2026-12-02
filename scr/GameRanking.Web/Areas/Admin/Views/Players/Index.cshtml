@@ -1,8 +1,11 @@
 @model IReadOnlyList<GameRanking.Web.Areas.Admin.Controllers.PlayerRow>
 @{ ViewData["Title"] = "Người chơi"; }
-<h1>Người chơi</h1>
-<div class="table-responsive">
-    <table class="table table-striped">
+<header class="admin-page-head"><a asp-controller="Dashboard" asp-action="Index">Tổng quan quản trị</a>
+<h1><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#user")"></use></svg> Người chơi</h1>
+<p>Xem hồ sơ và thành tích của từng người chơi.</p></header>
+<p class="table-help">Cuộn ngang để xem đầy đủ các cột.</p>
+    <div class="table-responsive" role="region" tabindex="0" aria-label="Danh sách người chơi. Cuộn ngang để xem thêm cột.">
+    <table class="table table-striped rf-data-table">
         <thead><tr><th>Mã</th><th>Tên hiển thị</th><th>Nguồn</th><th>Khóa quản trị</th><th>Điểm</th><th>Cấp độ</th></tr></thead>
         <tbody>
         @foreach (var player in Model)
@@ -10,7 +13,7 @@
             <tr>
                 <td>@player.Id</td>
                 <td><a asp-action="Details" asp-route-id="@player.Id">@player.DisplayName</a></td>
-                <td>@player.Source</td><td>@player.LockStatus</td><td>@player.TotalScore</td><td>@player.Level</td>
+                <td>@player.Source</td><td><span class="status-label">@player.LockStatus</span></td><td class="rf-number">@player.TotalScore</td><td class="rf-number">@player.Level</td>
             </tr>
         }
         </tbody>

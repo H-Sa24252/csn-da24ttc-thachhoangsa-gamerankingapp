@@ -1,29 +1,53 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+}
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] - GameRanking</title>
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+    <link rel="icon" type="image/svg+xml" href="~/images/brand/favicon.svg" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/final-polish.css" asp-append-version="true" />
 </head>
-<body class="bg-light">
-    <header class="bg-dark text-white">
-        <nav class="container d-flex flex-wrap align-items-center gap-3 py-3" aria-label="Điều hướng quản trị">
-            <a class="navbar-brand text-white me-3" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">GameRanking Quản trị</a>
-            <a class="text-white" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
-            <a class="text-white" asp-area="" asp-controller="Rankings" asp-action="Score">Xếp hạng điểm</a>
-            <a class="text-white" asp-area="" asp-controller="Rankings" asp-action="Level">Xếp hạng cấp độ</a>
-            <a class="text-white" asp-area="" asp-controller="SortingBenchmark" asp-action="Index">Thực nghiệm</a>
-            <a class="text-white" asp-controller="Accounts" asp-action="Index">Tài khoản</a>
-            <a class="text-white" asp-controller="Players" asp-action="Index">Người chơi</a>
-            <a class="text-white" asp-controller="Matches" asp-action="Index">Trận đấu</a>
-            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="ms-md-auto">
-                <button class="btn btn-outline-light btn-sm" type="submit">Đăng xuất</button>
-            </form>
+<body class="admin-shell">
+    <a class="skip-link visually-hidden-focusable" href="#main-content">Đến nội dung chính</a>
+    <aside class="offcanvas-lg offcanvas-start admin-sidebar" tabindex="-1" id="admin-navigation" aria-labelledby="admin-nav-title">
+        <div class="admin-sidebar-head">
+            <a class="navbar-brand" asp-controller="Dashboard" asp-action="Index"><span class="brand-mark" aria-hidden="true"></span>GameRanking</a>
+            <button class="btn-close d-lg-none" type="button" data-bs-dismiss="offcanvas" data-bs-target="#admin-navigation" aria-label="Đóng điều hướng"></button>
+        </div>
+        <nav aria-label="Điều hướng quản trị" class="admin-nav">
+            <p id="admin-nav-title">Quản trị GameRanking</p>
+            <a asp-controller="Dashboard" asp-action="Index" aria-current="@(controller == "Dashboard" ? action == "Index" ? "page" : "location" : null)"><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#admin")"></use></svg> Tổng quan</a>
+            <a asp-controller="Accounts" asp-action="Index" aria-current="@(controller == "Accounts" ? action == "Index" ? "page" : "location" : null)"><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#lock")"></use></svg> Tài khoản</a>
+            <a asp-controller="Players" asp-action="Index" aria-current="@(controller == "Players" ? action == "Index" ? "page" : "location" : null)"><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#user")"></use></svg> Người chơi</a>
+            <a asp-controller="Matches" asp-action="Index" aria-current="@(controller == "Matches" ? action == "Index" ? "page" : "location" : null)"><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#arena")"></use></svg> Trận đấu</a>
+            <p>GameRanking</p>
+            <a asp-area="" asp-controller="Home" asp-action="Index"><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#home")"></use></svg> Trang chủ</a>
+            <a asp-area="" asp-controller="Rankings" asp-action="Score"><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#ranking")"></use></svg> Xếp hạng tổng điểm</a>
+            <a asp-area="" asp-controller="Rankings" asp-action="Level"><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#exp")"></use></svg> Xếp hạng cấp độ</a>
+            <a asp-area="" asp-controller="SortingBenchmark" asp-action="Index"><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#lab")"></use></svg> Thực nghiệm thuật toán</a>
         </nav>
-    </header>
-    <main class="container py-5">
-        @RenderBody()
-    </main>
+    </aside>
+    <div class="admin-workspace">
+        <header class="admin-topbar">
+            <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#admin-navigation" aria-controls="admin-navigation" aria-expanded="false">Menu quản trị</button>
+            <span class="admin-topbar-title">Quản trị</span>
+            <button class="btn btn-outline-secondary" type="button" data-theme-toggle aria-pressed="false">Chế độ tối <span class="theme-state" data-theme-state>Bật/Tắt</span></button>
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                <button class="btn btn-outline-secondary" type="submit">Đăng xuất</button>
+            </form>
+        </header>
+        <main id="main-content" class="admin-main" tabindex="-1">
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/admin-layout.js" asp-append-version="true"></script>
 </body>
 </html>

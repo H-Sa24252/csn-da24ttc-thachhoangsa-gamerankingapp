@@ -1,4 +1,7 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
-
-// Write your JavaScript code.
+const currentPath = location.pathname.replace(/\/$/, '').toLowerCase();
+for (const link of document.querySelectorAll('.app-header a')) {
+    const linkPath = new URL(link.href).pathname.replace(/\/$/, '').toLowerCase();
+    if (linkPath === currentPath && link.origin === location.origin) {
+        link.setAttribute('aria-current', 'page');
+    }
+}

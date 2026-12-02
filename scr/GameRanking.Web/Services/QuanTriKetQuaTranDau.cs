@@ -8,8 +8,10 @@ namespace GameRanking.Web.Services;
 
 public enum MatchChangeResult { Saved, NotFound, AlreadyCancelled, Conflict, InvalidReason }
 
+/// <summary>Quản trị sửa hoặc hủy mềm kết quả, lưu nhật ký và cập nhật lại hai hồ sơ.</summary>
 public sealed class MatchAdministration(GameRankingDbContext db)
 {
+    /// <summary>Kiểm tra lý do và phiên bản dòng. Ghi trận, nhật ký và thành tích trong cùng giao dịch.</summary>
     public async Task<MatchChangeResult> ChangeAsync(int id, string adminId, byte[] rowVersion,
         string? reason, bool cancel, CancellationToken cancellationToken)
     {
@@ -63,6 +65,7 @@ public sealed class MatchAdministration(GameRankingDbContext db)
         }
     }
 
+    /// <summary>Tính lại thành tích từ các trận hiệu lực và dùng mốc nền khi không còn trận hợp lệ.</summary>
     private async Task RecalculateAsync(int firstId, int secondId, CancellationToken cancellationToken)
     {
         var players = await db.Players.Where(player => player.PlayerId == firstId || player.PlayerId == secondId)

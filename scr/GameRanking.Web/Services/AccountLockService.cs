@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace GameRanking.Web.Services;
 
+/// <summary>Đổi trạng thái khóa quản trị của tài khoản đủ điều kiện qua Identity.</summary>
 public sealed class AccountLockService(UserManager<ApplicationUser> users)
 {
     public async Task<AccountLockResult> SetAsync(string id, bool locked)

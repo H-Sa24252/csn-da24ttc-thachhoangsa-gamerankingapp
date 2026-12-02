@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GameRanking.Web.Data;
 
+/// <summary>Xác định đích SQL từ cấu hình rồi đối chiếu đích kết nối thực tế trước khi dùng.</summary>
 internal sealed record SqlTarget(string Database, bool QaMode, string ConnectionString)
 {
     internal static bool IsProvisioningDatabase(string database) =>

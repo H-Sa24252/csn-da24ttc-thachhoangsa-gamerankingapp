@@ -1,0 +1,84 @@
+/* CP2 Final Visual Polish. Các quy tắc chỉ áp dụng cho thành phần được tinh chỉnh. */
+.rf-eyebrow { color:inherit; font-size:.85rem; font-weight:750; letter-spacing:.04em; margin-bottom:.45rem; }
+.admin-shell { display:block; }
+.admin-shell a,.admin-shell a:hover { color:var(--primary); }
+.admin-shell a.btn { color:var(--bs-btn-color); }
+.admin-shell a.btn:hover { color:var(--bs-btn-hover-color); }
+.admin-shell .admin-sidebar { --bs-offcanvas-width:min(19rem,90vw); background:var(--surface); padding:1rem; }
+.admin-sidebar-head,.admin-topbar { display:flex; align-items:center; gap:.65rem; }
+.admin-sidebar-head { justify-content:space-between; margin-bottom:1.25rem; }
+.admin-nav { display:grid; gap:.2rem; }
+.admin-nav p { margin:.8rem .55rem .3rem; font-size:.8rem; font-weight:750; color:var(--muted); }
+.admin-nav a { color:var(--text); padding:.6rem; border-radius:.45rem; display:flex; gap:.55rem; align-items:center; text-decoration:none; min-height:44px; }
+.admin-nav a:hover,.admin-nav a[aria-current] { background:var(--bg); color:var(--primary); text-decoration:underline; }
+.admin-nav a[aria-current] { box-shadow:inset 3px 0 var(--primary); font-weight:750; }
+.admin-workspace { min-width:0; }
+.admin-topbar { flex-wrap:wrap; justify-content:flex-end; background:var(--surface); border-bottom:1px solid var(--border); padding:.65rem clamp(.75rem,3vw,2rem); }
+.admin-topbar-title { margin-inline-end:auto; font-weight:750; }
+.admin-main { max-width:95rem; margin-inline:auto; padding:clamp(.75rem,3vw,2rem); min-width:0; }
+.admin-banner { min-height:10rem; }
+.admin-kpis,.admin-dashboard-grid { display:grid; gap:.75rem; margin-block:1rem; }
+.admin-kpis { grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); }
+.admin-kpis > div { background:var(--surface); border:1px solid var(--border); border-inline-start:3px solid var(--primary); border-radius:var(--panel-radius); padding:.9rem; }
+.admin-kpis dt,.admin-metrics dt { color:var(--muted); }
+.admin-kpis dd { font-size:clamp(1.55rem,3vw,2rem); font-weight:800; margin-bottom:0; font-variant-numeric:tabular-nums; }
+.admin-quick { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+.admin-dashboard-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); }
+.admin-metrics { margin:0; }
+.admin-metrics > div { border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:baseline; gap:1rem; padding:.5rem 0; }
+.admin-metrics dd { font-weight:750; margin:0; overflow-wrap:anywhere; text-align:end; font-variant-numeric:tabular-nums; }
+.admin-page-head { border-bottom:1px solid var(--border); margin-bottom:1rem; padding-bottom:.65rem; }
+.admin-page-head h1 { margin:.4rem 0; }
+.admin-page-head p { color:var(--muted); margin:0; }
+.admin-detail { overflow-wrap:anywhere; }
+.admin-detail dd { margin-bottom:.8rem; }
+.admin-main .table-responsive,.history-banner ~ .table-responsive { container-type:inline-size; }
+.admin-main .table-help { display:none; }
+.rf-data-table thead th { font-weight:800; }
+.rf-data-table tbody tr:hover { --bs-table-bg-state:var(--bg); }
+.rf-number { color:var(--accent)!important; font-weight:800; white-space:nowrap; }
+.rf-banner-link { color:#fff; border:1px solid #e1d8ff; }
+.rf-banner-link:hover { color:#20144b; background:#e1d8ff; }
+.rf-banner-link:focus-visible { outline-color:#fff!important; }
+.podium-grid { align-items:end; gap:.7rem; }
+.podium-slot:not([hidden]) { display:flex; align-items:center; border-top:3px solid var(--medal); min-height:6rem; }
+.podium-slot:nth-child(1) { --medal:var(--rank-1); }
+.podium-slot:nth-child(2) { --medal:var(--rank-2); }
+.podium-slot:nth-child(3) { --medal:var(--rank-3); }
+.podium-player { display:grid; grid-template-columns:auto minmax(0,1fr); gap:0 .55rem; align-items:center; min-width:0; }
+.podium-player img { grid-row:span 3; }
+.podium-player .podium-rank { color:var(--medal); font-weight:750; }
+.account-form { align-content:center; }
+.account-form form { max-width:28rem; }
+.account-form .rf-eyebrow { color:var(--accent); }
+.rf-rules .metrics > div:first-child { border-inline-start:3px solid var(--success); }
+.rf-rules .metrics > div:nth-child(2) { border-inline-start:3px solid var(--warning); }
+.profile-name { font-size:clamp(1.25rem,3vw,1.7rem); }
+.profile-metrics dd { color:var(--accent); }
+.rf-lineup { align-items:stretch; }
+.rf-contender { background:var(--bg); padding:.75rem; border:1px solid var(--border); border-radius:var(--control-radius); min-width:0; }
+.rf-lineup .arena-vs { align-self:center; }
+.rf-contender select { margin-bottom:0!important; }
+@media (min-width:992px) {
+  .admin-shell { display:grid; grid-template-columns:14rem minmax(0,1fr); }
+  .admin-shell .admin-sidebar { position:sticky; top:0; align-self:start; height:100dvh; overflow:auto; border-inline-end:1px solid var(--border); }
+}
+@media (min-width:992px) {
+  .podium-grid { grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr); }
+  .podium-slot:nth-child(1) { grid-column:2; grid-row:1; min-height:9rem; }
+  .podium-slot:nth-child(2) { grid-column:1; grid-row:1; min-height:8rem; }
+  .podium-slot:nth-child(3) { grid-column:3; grid-row:1; min-height:7rem; }
+}
+@media (max-width:991.98px) {
+  .podium-grid { grid-template-columns:1fr; }
+  .podium-slot:not([hidden]) { min-height:0; padding:.35rem .65rem; }
+  .podium-player { grid-template-columns:auto auto minmax(0,1fr); column-gap:.45rem; width:100%; }
+  .podium-player img { width:24px; height:24px; grid-row:span 2; }
+  .podium-player .podium-metric { grid-column:2 / span 2; }
+  .admin-main .table-help { display:block; }
+}
+@media (max-width:450px) {
+  .rf-lineup { grid-template-columns:1fr; }
+  .rf-lineup .arena-vs { justify-self:center; }
+  .admin-topbar-title { display:none; }
+}

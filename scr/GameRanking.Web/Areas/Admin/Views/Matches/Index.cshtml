@@ -2,9 +2,12 @@
 @{
     ViewData["Title"] = "Quản lý trận đấu";
 }
-<h1>Quản lý trận đấu</h1>
-<div class="table-responsive">
-    <table class="table table-striped">
+<header class="admin-page-head"><a asp-controller="Dashboard" asp-action="Index">Tổng quan quản trị</a>
+<h1><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#arena")"></use></svg> Quản lý trận đấu</h1>
+<p>Xem kết quả, trạng thái và lịch sử xử lý trận đấu.</p></header>
+<p class="table-help">Cuộn ngang để xem đầy đủ các cột.</p>
+    <div class="table-responsive" role="region" tabindex="0" aria-label="Danh sách trận đấu. Cuộn ngang để xem thêm cột.">
+    <table class="table table-striped rf-data-table">
         <thead>
             <tr><th scope="col">Mã trận</th><th scope="col">Thời điểm (UTC)</th><th scope="col">Người thắng</th><th scope="col">Người thua</th><th scope="col">Trạng thái</th></tr>
         </thead>
@@ -16,7 +19,7 @@
                 <td>@row.Match.PlayedAtUtc.ToString("dd/MM/yyyy HH:mm:ss")</td>
                 <td>@row.Winner</td>
                 <td>@row.Loser</td>
-                <td>@row.Status</td>
+                <td><span class="status-label">@row.Status</span></td>
             </tr>
         }
         </tbody>

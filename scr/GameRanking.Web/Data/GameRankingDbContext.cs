@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace GameRanking.Web.Data;
 
+/// <summary>Ánh xạ thực thể EF Core sang SQL Server, gồm bảng nghiệp vụ và bảng Identity.</summary>
 public sealed class GameRankingDbContext(DbContextOptions<GameRankingDbContext> options)
     : IdentityDbContext<ApplicationUser>(options)
 {

@@ -5,7 +5,12 @@
 }
 <section class="rankings @(isLevel ? "rankings-level" : "rankings-score")" aria-labelledby="ranking-title">
     <h1 id="ranking-title" class="rankings-title">@ViewData["Title"]</h1>
-    <form method="get" action="@Url.Action(action)" class="rankings-filters row g-2 align-items-end mb-3">
+    <p class="lead">@(isLevel ? "Ưu tiên cấp độ, EXP và thời điểm đạt EXP." : "Ưu tiên tổng điểm và thời điểm đạt điểm.")</p>
+    <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Chọn bảng xếp hạng">
+        <a asp-action="Score" class="btn btn-outline-primary" aria-current="@(!isLevel ? "page" : null)">Tổng điểm</a>
+        <a asp-action="Level" class="btn btn-outline-primary" aria-current="@(isLevel ? "page" : null)">Cấp độ</a>
+    </nav>
+    <form method="get" action="@Url.Action(action)" class="rankings-filters panel row mx-0 g-2 align-items-end mb-3">
         <div class="col-sm-5">
             <label for="q" class="form-label">Tên hiển thị</label>
             <input id="q" name="q" value="@Model.Query" type="search" class="form-control" />
@@ -24,14 +29,44 @@
             <a class="btn btn-outline-secondary" href="@Url.Action(action)">Đặt lại</a>
         </div>
     </form>
-    <p id="ranking-scroll-help" class="rankings-scroll-help">Cuộn ngang trong bảng để xem thêm chỉ số.</p>
+    @if (string.IsNullOrWhiteSpace(Model.Query))
+    {
+        <section id="ranking-podium" class="ranking-podium mb-3" aria-labelledby="podium-title" hidden>
+            <h2 id="podium-title">Top 3 toàn hệ thống</h2>
+            <ol class="podium-grid list-unstyled mb-0">
+                @for (var rank = 1; rank <= 3; rank++)
+                {
+                    <li class="panel podium-slot" hidden>
+                        <svg class="podium-medal" aria-hidden="true"><use href="@Url.Content($"~/images/icons/ranks.svg#rank-{rank}")"></use></svg>
+                        <div class="podium-player">
+                            <img src="~/images/brand/avatar.svg" alt="" width="36" height="36" />
+                            <span class="podium-rank">Hạng @rank</span>
+                            <strong class="d-block podium-name"></strong>
+                            <span class="podium-metric"></span>
+                        </div>
+                    </li>
+                }
+            </ol>
+        </section>
+    }
+    <p id="ranking-status" class="ranking-status" role="status">Tự động cập nhật</p>
+    <p id="ranking-scroll-help" class="table-help">Cuộn ngang trong bảng để xem thêm chỉ số.</p>
     <div class="table-responsive rankings-scroll" role="region" tabindex="0"
          aria-labelledby="ranking-title" aria-describedby="ranking-scroll-help">
         <table class="table rankings-table align-middle">
+            <caption class="visually-hidden">@ViewData["Title"]</caption>
             <thead>
                 <tr>
-                    <th scope="col">Hạng</th><th scope="col">Người chơi</th><th scope="col">Điểm</th>
-                    <th scope="col">Cấp độ</th><th scope="col">EXP</th><th scope="col">Thắng</th>
+                    <th scope="col">Hạng</th><th scope="col">Người chơi</th>
+                    @if (isLevel)
+                    {
+                        <th scope="col" class="rank-metric">Cấp độ</th><th scope="col" class="rank-metric">EXP</th><th scope="col">Điểm</th>
+                    }
+                    else
+                    {
+                        <th scope="col" class="rank-metric">Điểm</th><th scope="col">Cấp độ</th><th scope="col">EXP</th>
+                    }
+                    <th scope="col">Thắng</th>
                     <th scope="col">Thua</th><th scope="col">Tổng số trận</th><th scope="col">Tỷ lệ thắng</th>
                 </tr>
             </thead>

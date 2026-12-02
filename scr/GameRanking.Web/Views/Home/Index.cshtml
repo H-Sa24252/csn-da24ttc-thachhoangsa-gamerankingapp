@@ -2,12 +2,25 @@
 @{
     ViewData["Title"] = "Trang chủ";
 }
-<h1>GameRanking</h1>
-<p>Tra cứu thành tích người chơi trong trò chơi mô phỏng.</p>
-<a class="btn btn-primary" asp-controller="Rankings" asp-action="Score">Xem bảng tổng điểm</a>
-<a class="btn btn-outline-primary" asp-controller="Rankings" asp-action="Level">Xem bảng cấp độ</a>
-
-<section class="mt-4">
-    <h2 class="h4">Thống kê hệ thống</h2>
-    <partial name="_RankingStatistics" model="Model" />
+<section class="hero arena-hero" aria-labelledby="home-title">
+    <picture class="hero-art">
+        <source media="(max-width: 575px)" srcset="@Url.Content("~/images/banners/home-hero-mobile.webp")" width="480" height="600" />
+        <img src="~/images/banners/home-hero.webp" alt="" width="1440" height="720" fetchpriority="high" />
+    </picture>
+    <div class="hero-copy">
+        <h1 id="home-title">Đấu trường GameRanking</h1>
+        <p class="lead">Theo dõi thứ hạng, điểm và cấp độ qua các trận mô phỏng.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary" asp-controller="Rankings" asp-action="Score">Xem bảng tổng điểm</a>
+            <a class="btn btn-outline-primary" asp-controller="Rankings" asp-action="Level">Xem bảng cấp độ</a>
+        </div>
+    </div>
+    <aside class="panel hero-leaders" aria-labelledby="leaders-title">
+        <h2 id="leaders-title"><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#trophy")"></use></svg> Dẫn đầu bảng xếp hạng</h2>
+        <partial name="_RankingStatistics" model="Model" view-data='new ViewDataDictionary(ViewData) { ["StatisticsSection"] = "Leaders" }' />
+    </aside>
+</section>
+<section class="mt-4" aria-labelledby="stats-title">
+    <h2 id="stats-title">Thống kê hệ thống</h2>
+    <partial name="_RankingStatistics" model="Model" view-data='new ViewDataDictionary(ViewData) { ["StatisticsSection"] = "Totals" }' />
 </section>

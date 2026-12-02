@@ -2,8 +2,10 @@ using GameRanking.Web.Models;
 
 namespace GameRanking.Web.Services;
 
+/// <summary>Sắp xếp trực tiếp mảng người chơi theo hàm so sánh được truyền vào.</summary>
 public static class PlayerSorting
 {
+    /// <summary>Đổi các cặp liền kề sai thứ tự và dừng sớm nếu một lượt không đổi chỗ.</summary>
     public static void Bubble(PublicPlayer[] players, Comparison<PublicPlayer> compare)
     {
         for (var end = players.Length - 1; end > 0; end--)
@@ -24,6 +26,7 @@ public static class PlayerSorting
         }
     }
 
+    /// <summary>Chọn phần tử đứng đầu đoạn chưa sắp xếp rồi đưa về đầu đoạn.</summary>
     public static void Selection(PublicPlayer[] players, Comparison<PublicPlayer> compare)
     {
         for (var start = 0; start < players.Length - 1; start++)
@@ -38,6 +41,7 @@ public static class PlayerSorting
         }
     }
 
+    /// <summary>Dịch các phần tử lớn hơn sang phải để chèn vào đoạn đầu đã sắp xếp.</summary>
     public static void Insertion(PublicPlayer[] players, Comparison<PublicPlayer> compare)
     {
         for (var i = 1; i < players.Length; i++)
@@ -54,6 +58,7 @@ public static class PlayerSorting
         }
     }
 
+    /// <summary>Chia đoạn theo nửa mở và trộn các đoạn đã sắp xếp qua bộ đệm dùng chung.</summary>
     public static void Merge(PublicPlayer[] players, Comparison<PublicPlayer> compare)
     {
         var buffer = new PublicPlayer[players.Length];
@@ -85,6 +90,7 @@ public static class PlayerSorting
         Array.Copy(buffer, start, players, start, end - start);
     }
 
+    /// <summary>Phân hoạch theo pivot giữa đoạn, đệ quy nhánh ngắn để giới hạn độ sâu ngăn xếp.</summary>
     public static void Quick(PublicPlayer[] players, Comparison<PublicPlayer> compare) =>
         QuickRange(players, 0, players.Length - 1, compare);
 
@@ -122,6 +128,7 @@ public static class PlayerSorting
         }
     }
 
+    /// <summary>Dựng heap, lần lượt chuyển gốc về cuối và sàng lại phần heap còn lại.</summary>
     public static void Heap(PublicPlayer[] players, Comparison<PublicPlayer> compare)
     {
         for (var root = players.Length / 2 - 1; root >= 0; root--)

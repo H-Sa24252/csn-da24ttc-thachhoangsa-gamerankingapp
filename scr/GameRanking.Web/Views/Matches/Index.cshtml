@@ -2,26 +2,48 @@
 @{
     ViewData["Title"] = "Mô phỏng trận đấu";
 }
-<h1>Mô phỏng trận đấu</h1>
+<header class="match-banner arena-banner">
+    <img src="~/images/banners/arena.webp" alt="" width="1120" height="630" />
+    <div>
+        <h1>Mô phỏng trận đấu</h1>
+        <p class="mb-0">Chọn một đối thủ để bắt đầu trận 1 vs 1.</p>
+    </div>
+</header>
 @if (ViewData["Result"] is MatchSimulationResult result)
 {
-    <div class="alert alert-success" role="status">
+    <div class="alert alert-success arena-result mt-3" role="status">
         <h2 class="h5">Đã ghi nhận trận #@result.MatchId</h2>
         <p class="mb-1"><strong>Thắng:</strong> @result.Winner (+@MatchAwards.Score(true) điểm, +@MatchAwards.Exp(true) EXP)</p>
         <p class="mb-0"><strong>Thua:</strong> @result.Loser (+@MatchAwards.Score(false) điểm, +@MatchAwards.Exp(false) EXP)</p>
     </div>
 }
-<p>Chọn đối thủ. Hệ thống sẽ chọn ngẫu nhiên người thắng.</p>
-<form asp-action="Index" method="post" class="col-md-6">
+<div class="split-panels mt-3">
+<form asp-action="Index" method="post" class="panel">
     <div asp-validation-summary="All" class="text-danger" role="alert"></div>
     <input asp-for="RequestId" type="hidden" />
-    <p><strong>Người chơi:</strong> @ViewData["CurrentPlayer"]</p>
+    <div class="arena-lineup rf-lineup">
+        <div class="rf-contender">
+            <img src="~/images/brand/avatar.svg" alt="" width="40" height="40" />
+            <span class="d-block text-body-secondary">Người chơi của bạn</span>
+            <strong>@ViewData["CurrentPlayer"]</strong>
+        </div>
+        <span class="arena-vs" aria-hidden="true">VS</span>
+        <div class="rf-contender">
     <label asp-for="OpponentPlayerId" class="form-label"></label>
     <select asp-for="OpponentPlayerId" asp-items="ViewBag.Players" class="form-select mb-3">
         <option value="">Chọn người chơi</option>
     </select>
-    <button type="submit" class="btn btn-primary">Mô phỏng trận đấu</button>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary mt-3">Mô phỏng trận đấu</button>
 </form>
+<aside class="panel">
+    <h2>Luật và phần thưởng</h2>
+    <p>Hệ thống chọn ngẫu nhiên một người thắng.</p>
+    <p class="mb-1">Thắng: +@MatchAwards.Score(true) điểm và +@MatchAwards.Exp(true) EXP.</p>
+    <p class="mb-0">Thua: +@MatchAwards.Score(false) điểm và +@MatchAwards.Exp(false) EXP.</p>
+</aside>
+</div>
 <p class="mt-3">
     <a asp-controller="Rankings" asp-action="Score">Bảng tổng điểm</a>
     · <a asp-controller="Rankings" asp-action="Level">Bảng cấp độ</a>

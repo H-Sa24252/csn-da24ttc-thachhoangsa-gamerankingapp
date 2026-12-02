@@ -1,8 +1,11 @@
 @model IReadOnlyList<GameRanking.Web.Areas.Admin.Controllers.AccountRow>
 @{ ViewData["Title"] = "Tài khoản"; var now = DateTimeOffset.UtcNow; }
-<h1>Tài khoản</h1>
-<div class="table-responsive">
-    <table class="table table-striped">
+<header class="admin-page-head"><a asp-controller="Dashboard" asp-action="Index">Tổng quan quản trị</a>
+<h1><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#lock")"></use></svg> Tài khoản</h1>
+<p>Theo dõi vai trò, hồ sơ liên kết và trạng thái truy cập.</p></header>
+<p class="table-help">Cuộn ngang để xem đầy đủ các cột.</p>
+    <div class="table-responsive" role="region" tabindex="0" aria-label="Danh sách tài khoản. Cuộn ngang để xem thêm cột.">
+    <table class="table table-striped rf-data-table">
         <thead><tr><th>Email</th><th>Vai trò</th><th>Khóa quản trị</th><th>Khóa tạm</th><th>Hồ sơ</th></tr></thead>
         <tbody>
         @foreach (var account in Model)
@@ -10,7 +13,7 @@
             <tr>
                 <td><a asp-action="Details" asp-route-id="@account.Id">@(account.Email ?? account.Id)</a></td>
                 <td>@string.Join(", ", account.Roles)</td>
-                <td>@(account.IsAdministrativelyLocked ? "Đang khóa" : "Đang mở")</td>
+                <td><span class="status-label @(account.IsAdministrativelyLocked ? "status-warning" : "status-success")">@(account.IsAdministrativelyLocked ? "Đang khóa" : "Đang mở")</span></td>
                 <td>@(account.LockoutEnd > now ? "Đang khóa tạm" : "—")</td>
                 <td>@(account.PlayerId?.ToString() ?? "—")</td>
             </tr>

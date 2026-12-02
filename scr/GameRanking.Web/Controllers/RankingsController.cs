@@ -21,6 +21,7 @@ public sealed class RankingsController(GameRankingDbContext db) : Controller
     {
         ViewData["Title"] = title;
         var query = q?.Trim() ?? string.Empty;
+        // Top-N lọc theo hạng toàn hệ thống sau khi Merge Sort và gán vị trí.
         int? limit = top is 3 or 5 or 10 ? top : null;
         var players = await RankingStatistics.ReadPlayersAsync(db, cancellationToken);
         var ranking = criterion == RankingCriterion.Score ? PlayerRanking.ByScore(players) : PlayerRanking.ByLevel(players);

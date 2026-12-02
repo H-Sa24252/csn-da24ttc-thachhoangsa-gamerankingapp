@@ -1,9 +1,18 @@
 @model GameRanking.Web.Services.RankingStatistics
-<dl class="row g-3">
-    <div class="col-sm-6 col-lg-4"><dt>Tổng số hồ sơ người chơi</dt><dd id="stats-players">@Model.Players</dd></div>
-    <div class="col-sm-6 col-lg-4"><dt>Tổng số trận hiệu lực</dt><dd id="stats-active-matches">@Model.ActiveMatches</dd></div>
-    <div class="col-sm-6 col-lg-4"><dt>Tổng điểm hệ thống</dt><dd id="stats-score">@Model.TotalScore</dd></div>
-    <div class="col-sm-6 col-lg-4"><dt>Tổng EXP hệ thống</dt><dd id="stats-exp">@Model.TotalExp</dd></div>
-    <div class="col-sm-6 col-lg-4"><dt>Dẫn đầu bảng tổng điểm</dt><dd id="stats-score-leader">@(Model.ScoreLeader?.DisplayName ?? "Chưa có người dẫn đầu")</dd></div>
-    <div class="col-sm-6 col-lg-4"><dt>Dẫn đầu bảng cấp độ</dt><dd id="stats-level-leader">@(Model.LevelLeader?.DisplayName ?? "Chưa có người dẫn đầu")</dd></div>
+@{
+    var section = ViewData["StatisticsSection"] as string;
+}
+<dl class="@(section == "Leaders" ? "mb-0" : "metrics")">
+    @if (section != "Leaders")
+    {
+        <div><dt>Tổng số hồ sơ người chơi</dt><dd id="stats-players">@Model.Players</dd></div>
+        <div><dt>Tổng số trận hiệu lực</dt><dd id="stats-active-matches">@Model.ActiveMatches</dd></div>
+        <div><dt>Tổng điểm hệ thống</dt><dd id="stats-score">@Model.TotalScore</dd></div>
+        <div><dt>Tổng EXP hệ thống</dt><dd id="stats-exp">@Model.TotalExp</dd></div>
+    }
+    @if (section != "Totals")
+    {
+        <div><dt>Dẫn đầu bảng tổng điểm</dt><dd id="stats-score-leader">@(Model.ScoreLeader?.DisplayName ?? "Chưa có người dẫn đầu")</dd></div>
+        <div><dt>Dẫn đầu bảng cấp độ</dt><dd id="stats-level-leader">@(Model.LevelLeader?.DisplayName ?? "Chưa có người dẫn đầu")</dd></div>
+    }
 </dl>

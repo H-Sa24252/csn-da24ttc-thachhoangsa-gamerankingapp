@@ -1,24 +1,44 @@
 @model GameRanking.Web.Areas.Admin.Controllers.DashboardViewModel
-@{
-    ViewData["Title"] = "Tổng quan quản trị";
-}
-<h1 class="mb-4">Tổng quan quản trị</h1>
-<partial name="_RankingStatistics" model="Model.Overview" />
-
-<h2 class="h4">Tài khoản và hồ sơ</h2>
-<dl class="row g-3">
-    <div class="col-sm-4"><dt>Tổng số tài khoản</dt><dd>@Model.Accounts</dd></div>
-    <div class="col-sm-4"><dt>Tài khoản Admin</dt><dd>@Model.AdminAccounts</dd></div>
-    <div class="col-sm-4"><dt>Tài khoản Player</dt><dd>@Model.PlayerAccounts</dd></div>
-    <div class="col-sm-4"><dt>Hồ sơ liên kết tài khoản</dt><dd>@Model.LinkedProfiles</dd></div>
-    <div class="col-sm-4"><dt>Hồ sơ mẫu</dt><dd>@Model.SampleProfiles</dd></div>
-    <div class="col-sm-4"><dt>Player bị khóa quản trị</dt><dd>@Model.LockedPlayers</dd></div>
+@{ ViewData["Title"] = "Tổng quan quản trị"; }
+<header class="arena-banner admin-banner">
+    <img src="~/images/banners/admin.webp" alt="" width="1200" height="300" />
+    <div>
+        <p class="rf-eyebrow">GameRanking · Control Center</p>
+        <h1>Tổng quan quản trị</h1>
+        <p class="mb-0">Theo dõi tài khoản, hoạt động thi đấu và thành tích toàn hệ thống.</p>
+    </div>
+</header>
+<dl class="admin-kpis">
+    <div><dt><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#lock")"></use></svg> Tổng số tài khoản</dt><dd>@Model.Accounts</dd></div>
+    <div><dt><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#user")"></use></svg> Tổng số hồ sơ người chơi</dt><dd>@Model.Overview.Players</dd></div>
+    <div><dt><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#arena")"></use></svg> Tổng số trận hiệu lực</dt><dd>@Model.Overview.ActiveMatches</dd></div>
+    <div><dt><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#info")"></use></svg> Player bị khóa quản trị</dt><dd>@Model.LockedPlayers</dd></div>
 </dl>
-
-<h2 class="h4">Trận đấu và lượt quản trị</h2>
-<dl class="row g-3">
-    <div class="col-sm-4"><dt>Tổng bản ghi trận đấu</dt><dd>@(Model.Overview.ActiveMatches + Model.CancelledMatches)</dd></div>
-    <div class="col-sm-4"><dt>Trận đã hủy</dt><dd>@Model.CancelledMatches</dd></div>
-    <div class="col-sm-4"><dt>Lượt sửa kết quả</dt><dd>@Model.Corrections</dd></div>
-    <div class="col-sm-4"><dt>Lượt hủy kết quả</dt><dd>@Model.Cancellations</dd></div>
-</dl>
+<nav class="admin-quick panel" aria-label="Truy cập nhanh">
+    <strong>Truy cập nhanh</strong>
+    <a asp-controller="Accounts" asp-action="Index" class="btn btn-outline-primary">Quản lý tài khoản</a>
+    <a asp-controller="Players" asp-action="Index" class="btn btn-outline-primary">Xem hồ sơ người chơi</a>
+    <a asp-controller="Matches" asp-action="Index" class="btn btn-outline-primary">Quản lý trận đấu</a>
+</nav>
+<div class="admin-dashboard-grid">
+    <section class="panel"><h2>Tài khoản và hồ sơ</h2><dl class="admin-metrics">
+        <div><dt>Tài khoản Admin</dt><dd>@(Model.AdminAccounts)</dd></div>
+        <div><dt>Tài khoản Player</dt><dd>@(Model.PlayerAccounts)</dd></div>
+        <div><dt>Hồ sơ liên kết tài khoản</dt><dd>@(Model.LinkedProfiles)</dd></div>
+        <div><dt>Hồ sơ mẫu</dt><dd>@(Model.SampleProfiles)</dd></div>
+    </dl></section>
+    <section class="panel"><h2>Thành tích hệ thống</h2><dl class="admin-metrics">
+        <div><dt>Tổng điểm hệ thống</dt><dd>@(Model.Overview.TotalScore)</dd></div>
+        <div><dt>Tổng EXP hệ thống</dt><dd>@(Model.Overview.TotalExp)</dd></div>
+    </dl></section>
+    <section class="panel"><h2>Người chơi dẫn đầu</h2><dl class="admin-metrics">
+        <div><dt>Dẫn đầu bảng tổng điểm</dt><dd>@(Model.Overview.ScoreLeader?.DisplayName ?? "Chưa có người dẫn đầu")</dd></div>
+        <div><dt>Dẫn đầu bảng cấp độ</dt><dd>@(Model.Overview.LevelLeader?.DisplayName ?? "Chưa có người dẫn đầu")</dd></div>
+    </dl></section>
+    <section class="panel"><h2>Trận đấu và hoạt động quản trị</h2><dl class="admin-metrics">
+        <div><dt>Tổng bản ghi trận đấu</dt><dd>@(Model.Overview.ActiveMatches + Model.CancelledMatches)</dd></div>
+        <div><dt>Trận đã hủy</dt><dd>@(Model.CancelledMatches)</dd></div>
+        <div><dt>Lượt sửa kết quả</dt><dd>@(Model.Corrections)</dd></div>
+        <div><dt>Lượt hủy kết quả</dt><dd>@(Model.Cancellations)</dd></div>
+    </dl></section>
+</div>

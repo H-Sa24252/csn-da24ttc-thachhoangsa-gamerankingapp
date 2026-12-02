@@ -1,13 +1,24 @@
 @model IReadOnlyList<RankedPlayer>
+@{
+    var isLevel = string.Equals(ViewContext.RouteData.Values["action"]?.ToString(), "Level", StringComparison.OrdinalIgnoreCase);
+}
 @if (Model.Count == 0)
 {
-    <tr><td colspan="9">Không tìm thấy người chơi phù hợp.</td></tr>
+    <tr><td colspan="9">Không tìm thấy người chơi phù hợp. Hãy thử tên khác hoặc đặt lại bộ lọc.</td></tr>
 }
 @foreach (var row in Model)
 {
     <tr>
-        <td>@row.Rank</td><th scope="row">@row.Player.DisplayName</th><td>@row.Player.TotalScore</td>
-        <td>@row.Player.Level</td><td>@row.Player.TotalExp</td><td>@row.Player.Wins</td>
-        <td>@row.Player.Losses</td><td>@row.Player.TotalMatches</td><td>@row.Player.WinRate.ToString("0.##%")</td>
+        <td><span class="rank-number rank-@row.Rank">#@row.Rank</span></td>
+        <th scope="row">@row.Player.DisplayName</th>
+        @if (isLevel)
+        {
+            <td class="rank-metric">@row.Player.Level</td><td class="rank-metric">@row.Player.TotalExp</td><td>@row.Player.TotalScore</td>
+        }
+        else
+        {
+            <td class="rank-metric">@row.Player.TotalScore</td><td>@row.Player.Level</td><td>@row.Player.TotalExp</td>
+        }
+        <td>@row.Player.Wins</td><td>@row.Player.Losses</td><td>@row.Player.TotalMatches</td><td>@row.Player.WinRate.ToString("0.##%")</td>
     </tr>
 }

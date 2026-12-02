@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GameRanking.Web.Services;
 
+/// <summary>Mô phỏng trận cho Player chính chủ và ghi trận cùng thành tích trong một giao dịch.</summary>
 public sealed class MatchSimulation(GameRankingDbContext db)
 {
     internal IQueryable<Player> EligiblePlayers() =>
@@ -18,6 +19,7 @@ public sealed class MatchSimulation(GameRankingDbContext db)
                  where membership.UserId == user.Id && role.Name == IdentityAccess.Player
                  select membership).Any()));
 
+    /// <summary>Chọn thắng thua ngẫu nhiên phía máy chủ và dùng RequestId để nhận biết yêu cầu đã xử lý.</summary>
     public async Task<MatchSimulationResult?> SimulateAsync(string userId, int opponentId, Guid requestId,
         CancellationToken cancellationToken)
     {

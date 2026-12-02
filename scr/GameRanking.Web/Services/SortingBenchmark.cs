@@ -3,6 +3,7 @@ using GameRanking.Web.Models;
 
 namespace GameRanking.Web.Services;
 
+/// <summary>So sánh sáu thuật toán trên dữ liệu sinh trong bộ nhớ, tách khỏi dữ liệu nghiệp vụ.</summary>
 public static class SortingBenchmark
 {
     public const int Runs = 5;
@@ -20,6 +21,7 @@ public static class SortingBenchmark
         new(SortingAlgorithm.Heap, "Heap Sort", PlayerSorting.Heap)
     ];
 
+    /// <summary>Khởi động trước khi đo rồi lấy trung vị của năm lượt chạy trên các bản sao độc lập.</summary>
     public static IReadOnlyList<BenchmarkResult> Run(BenchmarkInput input, CancellationToken cancellationToken)
     {
         if (!BenchmarkInput.Sizes.Contains(input.Size) || !Enum.IsDefined(input.Algorithm)
@@ -47,6 +49,7 @@ public static class SortingBenchmark
                 cancellationToken.ThrowIfCancellationRequested();
                 var index = (run + offset) % selected.Length;
                 var working = (PublicPlayer[])original.Clone();
+                // Chỉ đo phần sắp xếp. Clone và đối chiếu kết quả nằm ngoài khoảng đo.
                 var start = Stopwatch.GetTimestamp();
                 selected[index].Sort(working, order);
                 samples[index, run] = Stopwatch.GetElapsedTime(start).TotalMilliseconds;

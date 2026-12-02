@@ -1,7 +1,10 @@
 @model GameRanking.Web.Areas.Admin.Controllers.PlayerRow
 @{ ViewData["Title"] = "Chi tiết người chơi"; }
-<h1>@Model.DisplayName</h1>
-<dl>
+<section class="panel prose">
+<header class="admin-page-head"><a asp-action="Index">Người chơi</a>
+<h1><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#user")"></use></svg> @Model.DisplayName</h1>
+<p>Xem hồ sơ và thành tích của từng người chơi.</p></header>
+<dl class="admin-detail">
     <dt>Mã người chơi</dt><dd>@Model.Id</dd>
     <dt>Nguồn hồ sơ</dt><dd>@Model.Source</dd>
     <dt>Khóa quản trị</dt><dd>@Model.LockStatus</dd>
@@ -20,3 +23,4 @@
     <dt>Thời điểm đạt EXP UTC</dt><dd>@Model.ExpReachedAtUtc.ToString("u")</dd>
 </dl>
 <p><a asp-action="Index">Danh sách người chơi</a></p>
+</section>

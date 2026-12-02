@@ -1,23 +1,44 @@
 @model ProfileViewModel
 @{
     ViewData["Title"] = "Hồ sơ của tôi";
+    var levelProgress = Model.Player.TotalExp % 500;
 }
-<h1>Hồ sơ của tôi</h1>
-<p>Email đăng nhập: @Model.Email</p>
-<form asp-action="Profile" method="post" class="col-md-6">
+<header class="profile-banner arena-banner">
+    <img src="~/images/banners/profile.webp" alt="" width="1200" height="300" />
+    <div>
+        <h1>Hồ sơ của tôi</h1>
+        <div class="profile-identity">
+            <img src="~/images/brand/avatar.svg" alt="" width="56" height="56" />
+            <strong class="profile-name">@Model.Player.DisplayName</strong>
+            <span class="status-label">Cấp @Model.Player.Level</span>
+        </div>
+        <p class="mb-1 mt-2"><strong>@Model.Player.TotalExp EXP</strong> tích lũy</p>
+        <label for="level-progress" class="d-block mt-2">Tiến trình cấp tiếp theo: @levelProgress / 500 EXP</label>
+        <progress id="level-progress" max="500" value="@levelProgress">@levelProgress / 500</progress>
+    </div>
+</header>
+<div class="split-panels mt-3">
+<section class="panel">
+<h2>Thông tin tài khoản</h2>
+<p class="text-break">Email đăng nhập: @Model.Email</p>
+<form asp-action="Profile" method="post">
     <div asp-validation-summary="All" class="text-danger" role="alert"></div>
     <label asp-for="Input.DisplayName" class="form-label"></label>
     <input asp-for="Input.DisplayName" class="form-control mb-3" autocomplete="nickname" maxlength="80" />
     <button type="submit" class="btn btn-primary">Lưu hồ sơ</button>
 </form>
-<h2 class="mt-4">Thành tích cá nhân</h2>
+</section>
+<section class="panel">
+<h2>Thành tích cá nhân</h2>
 <p><a asp-action="History">Xem lịch sử thi đấu</a></p>
-<dl class="row">
-    <dt class="col-sm-3">Tổng điểm</dt><dd class="col-sm-9">@Model.Player.TotalScore</dd>
-    <dt class="col-sm-3">Tổng EXP</dt><dd class="col-sm-9">@Model.Player.TotalExp</dd>
-    <dt class="col-sm-3">Cấp độ</dt><dd class="col-sm-9">@Model.Player.Level</dd>
-    <dt class="col-sm-3">Số trận thắng</dt><dd class="col-sm-9">@Model.Player.Wins</dd>
-    <dt class="col-sm-3">Số trận thua</dt><dd class="col-sm-9">@Model.Player.Losses</dd>
-    <dt class="col-sm-3">Tổng số trận</dt><dd class="col-sm-9">@Model.Player.TotalMatches</dd>
-    <dt class="col-sm-3">Tỷ lệ thắng</dt><dd class="col-sm-9">@Model.Player.WinRate.ToString("0.##%")</dd>
+<dl class="admin-metrics profile-metrics">
+    <div><dt>Tổng điểm</dt><dd>@Model.Player.TotalScore</dd></div>
+    <div><dt>Tổng EXP</dt><dd>@Model.Player.TotalExp</dd></div>
+    <div><dt>Cấp độ</dt><dd>@Model.Player.Level</dd></div>
+    <div><dt>Số trận thắng</dt><dd>@Model.Player.Wins</dd></div>
+    <div><dt>Số trận thua</dt><dd>@Model.Player.Losses</dd></div>
+    <div><dt>Tổng số trận</dt><dd>@Model.Player.TotalMatches</dd></div>
+    <div><dt>Tỷ lệ thắng</dt><dd>@Model.Player.WinRate.ToString("0.##%")</dd></div>
 </dl>
+</section>
+</div>

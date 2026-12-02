@@ -1,36 +1,39 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - GameRanking</title>
-    <script type="importmap"></script>
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+    <link rel="icon" type="image/svg+xml" href="~/images/brand/favicon.svg" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/final-polish.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/GameRanking.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">GameRanking</a>
+    <a class="skip-link visually-hidden-focusable" href="#main-content">Đến nội dung chính</a>
+    <header class="app-header">
+        <nav class="navbar navbar-expand-xl">
+            <div class="container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index"><span class="brand-mark" aria-hidden="true"></span>GameRanking</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Mở điều hướng">
+                        aria-expanded="false" aria-label="Mở hoặc đóng điều hướng">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div id="navbarSupportedContent" class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                <div id="navbarSupportedContent" class="navbar-collapse collapse flex-wrap gap-2">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Home" asp-action="GameInfo">Thông tin trò chơi</a>
+                            <a class="nav-link" asp-controller="Home" asp-action="GameInfo">Thông tin trò chơi</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Rankings" asp-action="Score">Xếp hạng tổng điểm</a>
+                            <a class="nav-link" asp-controller="Rankings" asp-action="Score">Xếp hạng tổng điểm</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Rankings" asp-action="Level">Xếp hạng cấp độ</a>
+                            <a class="nav-link" asp-controller="Rankings" asp-action="Level">Xếp hạng cấp độ</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="SortingBenchmark" asp-action="Index">Thử nghiệm thuật toán</a>
+                            <a class="nav-link" asp-controller="SortingBenchmark" asp-action="Index">Thử nghiệm thuật toán</a>
                         </li>
                     </ul>
                     <ul class="navbar-nav">
@@ -38,38 +41,37 @@
                     {
                         @if (User.IsInRole("Admin") && !User.IsInRole("Player"))
                         {
-                            <li class="nav-item"><a class="nav-link text-dark" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Quản trị</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Quản trị</a></li>
                         }
                         else if (User.IsInRole("Player") && !User.IsInRole("Admin"))
                         {
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Matches" asp-action="Index">Mô phỏng trận đấu</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Account" asp-action="Profile">Hồ sơ của tôi</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Matches" asp-action="Index">Mô phỏng trận đấu</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Profile">Hồ sơ của tôi</a></li>
                         }
                         <li class="nav-item">
                             <form asp-controller="Account" asp-action="Logout" method="post">
-                                <button type="submit" class="btn btn-link nav-link text-dark">Đăng xuất</button>
+                                <button type="submit" class="btn btn-link nav-link">Đăng xuất</button>
                             </form>
                         </li>
                     }
                     else
                     {
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Đăng ký</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Đăng nhập</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Register">Đăng ký</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Đăng nhập</a></li>
                     }
                     </ul>
+                    <button class="btn btn-outline-secondary" type="button" data-theme-toggle aria-pressed="false"><span>Chế độ tối</span> <span class="theme-state" data-theme-state>Bật/Tắt</span></button>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+    <main id="main-content" class="container app-main" tabindex="-1">
+        @RenderBody()
+    </main>
 
-    <footer class="border-top footer text-muted">
+    <footer class="app-footer">
         <div class="container">
-            GameRanking &copy; 2026
+            GameRanking &copy; 2026 · <a asp-controller="Home" asp-action="Privacy">Quyền riêng tư</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

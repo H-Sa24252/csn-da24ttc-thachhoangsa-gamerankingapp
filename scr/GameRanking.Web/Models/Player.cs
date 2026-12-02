@@ -1,5 +1,6 @@
 namespace GameRanking.Web.Models;
 
+/// <summary>Lưu thành tích tích lũy. Cấp độ, tổng trận và tỷ lệ thắng được tính từ các chỉ số gốc.</summary>
 public sealed class Player
 {
     public int PlayerId { get; set; }

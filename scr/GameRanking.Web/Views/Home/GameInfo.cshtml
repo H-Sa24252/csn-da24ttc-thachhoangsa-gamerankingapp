@@ -1,21 +1,31 @@
 @{
     ViewData["Title"] = "Thông tin trò chơi";
 }
-<h1>Thông tin trò chơi</h1>
-<p>GameRanking mô phỏng các trận đấu để quản lý kết quả, theo dõi thành tích và minh họa các thuật toán sắp xếp.</p>
+<header class="game-banner arena-banner">
+    <img src="~/images/banners/game-info.webp" alt="" width="1200" height="400" />
+    <div>
+        <h1>Thông tin trò chơi</h1>
+        <p class="mb-0">Mô phỏng đấu 1 vs 1 và theo dõi thành tích trên hai bảng xếp hạng.</p>
+    </div>
+</header>
+<section class="panel rules-panel rf-rules mt-3">
 
-<h2 class="h4">Luật thi đấu và phần thưởng</h2>
+<h2><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/features.svg#rules")"></use></svg> Luật thi đấu và phần thưởng</h2>
 <p>Mỗi trận có đúng hai người chơi khác nhau. Một người thắng, một người thua. Không có kết quả hòa.</p>
-<ul>
-    <li>Thắng nhận 50 điểm và 100 EXP.</li>
-    <li>Thua nhận 5 điểm và 20 EXP.</li>
-</ul>
-<p>Điểm và EXP được tính độc lập. Cấp độ bằng 1 cộng phần nguyên của tổng EXP chia cho 500.</p>
+<dl class="metrics">
+    <div><dt>Thắng</dt><dd>+50 điểm · +100 EXP</dd></div>
+    <div><dt>Thua</dt><dd>+5 điểm · +20 EXP</dd></div>
+</dl>
+<h2>EXP và cấp độ</h2>
+<p>Điểm và EXP được tính độc lập. Mỗi 500 EXP tăng một cấp. Cấp độ bằng 1 cộng phần nguyên của tổng EXP chia cho 500.</p>
 
-<h2 class="h4">Quy tắc xếp hạng</h2>
+</section>
+<section class="panel rules-panel rf-rules mt-3">
+<h2>Quy tắc xếp hạng</h2>
 <ul>
     <li>Bảng tổng điểm xét tổng điểm giảm dần, rồi thời điểm đạt tổng điểm tăng dần.</li>
     <li>Bảng cấp độ xét cấp độ giảm dần, tổng EXP giảm dần, rồi thời điểm đạt EXP tăng dần.</li>
 </ul>
 <p>Khi các tiêu chí trên bằng nhau, cả hai bảng đều xét tên hiển thị tăng dần theo thứ tự tiếng Việt, có phân biệt dấu và bỏ qua hoa/thường. Nếu tên vẫn bằng nhau, xét mã hồ sơ tăng dần. Hạng được đánh liên tiếp từ 1.</p>
 <p>Merge Sort chia danh sách thành các phần nhỏ, sắp xếp từng phần rồi trộn chúng lại theo quy tắc của bảng. Trang <a asp-controller="SortingBenchmark" asp-action="Index">Thử nghiệm thuật toán</a> so sánh Merge Sort với năm thuật toán khác trên dữ liệu giả lập.</p>
+</section>

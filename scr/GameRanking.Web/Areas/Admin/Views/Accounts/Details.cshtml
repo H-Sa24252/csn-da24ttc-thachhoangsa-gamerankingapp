@@ -1,7 +1,10 @@
 @model GameRanking.Web.Areas.Admin.Controllers.AccountRow
 @{ ViewData["Title"] = "Chi tiết tài khoản"; }
-<h1>Chi tiết tài khoản</h1>
-<dl>
+<section class="panel prose">
+<header class="admin-page-head"><a asp-action="Index">Tài khoản</a>
+<h1><svg class="gr-icon" aria-hidden="true"><use href="@Url.Content("~/images/icons/interface.svg#lock")"></use></svg> Chi tiết tài khoản</h1>
+<p>Theo dõi vai trò, hồ sơ liên kết và trạng thái truy cập.</p></header>
+<dl class="admin-detail">
     <dt>Mã tài khoản</dt><dd>@Model.Id</dd>
     <dt>Email</dt><dd>@Model.Email</dd>
     <dt>Vai trò</dt><dd>@string.Join(", ", Model.Roles)</dd>
@@ -24,3 +27,4 @@
     </form>
 }
 <p class="mt-3"><a asp-action="Index">Danh sách tài khoản</a></p>
+</section>

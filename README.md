@@ -36,7 +36,7 @@ Chạy từ gốc repository trong PowerShell mới, với cấu hình kết n�
 
 ```powershell
 dotnet build GameRanking.slnx -c Release
-dotnet run --project scr/GameRanking.Web -c Release --no-build --no-launch-profile -- web --environment Development --urls http://127.0.0.1:5052
+dotnet run --project scr/GameRanking.Web -c Release --no-build --no-launch-profile -- web --environment Production --urls http://127.0.0.1:5052
 ```
 
 Mở [website V02](http://127.0.0.1:5052). Trang chủ hiển thị số hồ sơ, trận hiệu lực, tổng điểm, tổng EXP và người dẫn đầu hai bảng. Admin Dashboard bổ sung số liệu tài khoản, hồ sơ, trận hủy và thao tác sửa/hủy. Mục **Thông tin trò chơi** giải thích luật, cách tính cấp độ và xếp hạng. Admin mở menu **Trận đấu**, chọn trận, nhập lý do và chọn đảo kết quả hoặc hủy mềm. Player xem kết quả và trạng thái trong lịch sử cá nhân.
@@ -53,7 +53,7 @@ dotnet run --project scr/GameRanking.Web -c Release --no-build --no-launch-profi
 
 Mở [website QA](http://127.0.0.1:5054). Thoát phiên PowerShell để kết thúc cấu hình QA.
 
-V0.2 chưa có thao tác phục hồi trận đã hủy. Mốc ước lệ có thể ảnh hưởng thứ tự nhóm 0 điểm hoặc 0 EXP. Kiểm thử HTTP có phiên Admin và Player thật, đối chiếu Dashboard với trận hủy và thao tác Live Update trực tiếp trên trình duyệt được chuyển sang nghiệm thu Chat 15. Chat 14 đã kiểm tra Live Update bằng JavaScript gửi HTTP thật với DOM mô phỏng.
+V0.2 chưa có thao tác phục hồi trận đã hủy. Mốc ước lệ có thể ảnh hưởng thứ tự nhóm 0 điểm hoặc 0 EXP. Live Update và podium đã được kiểm tra bằng Chrome ở Chat 14A. Kiểm thử nghiệp vụ với phiên Admin và Player, đối chiếu Dashboard với trận hủy, zoom 200% và thiết bị vật lý vẫn thuộc phạm vi nghiệm thu tiếp theo.
 
 ## Khởi tạo một lần và chuyển đổi dữ liệu cũ
 
@@ -97,3 +97,27 @@ Chủ dự án nghiệm thu Chat 07 ngày 28/11/2026 với 12/12 ca đạt. Bộ
 Ngày 28/11/2026, chủ dự án nghiệm thu **10/10 giai đoạn, 139/139 tiêu chí thủ công**, tổng duyệt **9 phút**. Biên bản kỹ thuật ghi **20/20 ca C08 đạt** sau khi khôi phục SDK 10.0.403. Hai bộ kết quả được ghi riêng.
 
 Dùng `GameRankingDemo` trên `.\SQLDEV` cho trình diễn. Kiểm tra chỉ đọc sau tổng duyệt xác nhận 21 người chơi, 16 trận. Giữ bản Release dự phòng tại `scr/GameRanking.Web/bin/Chat08Verified/`.
+
+## Đọc mã nguồn GameRanking v0.2
+
+| Tìm hiểu | Tệp trong `scr/GameRanking.Web` | Định danh C# |
+|---|---|---|
+| Hai bảng, tìm tên và Ordinal Ranking | `Services/XepHangNguoiChoi.cs` | `PlayerRanking` |
+| Sáu thuật toán | `Services/SapXepNguoiChoi.cs` | `PlayerSorting` |
+| Mô phỏng và RequestId | `Services/MoPhongTranDau.cs` | `MatchSimulation` |
+| Sửa/hủy, nhật ký và tính lại | `Services/QuanTriKetQuaTranDau.cs` | `MatchAdministration` |
+| Công thức điểm và EXP | `Models/ThuongTranDau.cs` | `MatchAwards` |
+| Khởi động, tuyến MVC, kiểm tra đích SQL | `Program.cs`, `Data/SqlTarget.cs` | Bootstrap ứng dụng và xác minh SQL |
+| Mô hình và cấu hình dữ liệu | `Models/`, `Data/GameRankingDbContext.cs`, `Migrations/` | Kiểu dữ liệu, ánh xạ EF Core và lịch sử lược đồ |
+| Đăng nhập và phân quyền | `Controllers/AccountController.cs`, `Security/IdentityAccess.cs`, `Program.cs` | Identity, vai trò và policy |
+| Điều phối hai bảng | `Controllers/RankingsController.cs`, `Views/Rankings/` | Route, bộ lọc và kết quả xếp hạng |
+| Benchmark | `Services/SortingBenchmark.cs`, `Controllers/SortingBenchmarkController.cs` | Dữ liệu trong bộ nhớ, trung vị theo ms |
+| Live Update | `wwwroot/js/ranking-refresh.js`, `Views/Rankings/_Rows.cshtml` | Làm mới bảng và podium từ cùng kết quả |
+| Bố cục và theme | `Views/Shared/_Layout.cshtml`, `Areas/Admin/Views/Shared/_AdminLayout.cshtml`, `wwwroot/js/theme.js` | Điều hướng Public/Player, sidebar Admin, lưu tùy chọn trình duyệt |
+| Giao diện và tài nguyên | `wwwroot/css/site.css`, `wwwroot/css/final-polish.css`, `wwwroot/images/` | Design System và GR01–GR17 |
+
+Để lần theo bảng xếp hạng, bắt đầu ở `RankingsController`, xem cách `PlayerRanking` dùng `PlayerSorting` và gán hạng trước bộ lọc, rồi mở `Views/Rankings/Index.cshtml` và `wwwroot/js/ranking-refresh.js`. Nút **Chế độ tối** trong thanh điều hướng dùng tùy chọn trình duyệt chung cho giao diện Player và Admin. Bảng rộng có vùng cuộn ngang dùng được bằng bàn phím.
+
+## Giao diện Esports Arena
+
+Bản Release chuẩn dùng cổng [5052](http://127.0.0.1:5052). Admin dùng sidebar trên desktop và menu thu gọn trên màn nhỏ. Bản thử nghiệm trực quan dùng cổng 5057 khi được khởi động. Ảnh và biểu tượng đã duyệt nằm trong `scr/GameRanking.Web/wwwroot/images`. Hai khu vực dùng chung theme, với nhận diện Modern Esports ở Public và Player và bố cục Professional Gaming ở Admin. Podium dùng hạng trả về từ máy chủ và cập nhật cùng các dòng của bảng. Tìm theo tên ẩn podium để tránh nhầm kết quả lọc với Top 3 toàn hệ thống.
