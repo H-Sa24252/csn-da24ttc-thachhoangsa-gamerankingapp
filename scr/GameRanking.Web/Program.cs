@@ -24,6 +24,12 @@ if (provisioning is not null && !SqlTarget.IsProvisioningDatabase(provisioning.D
 
 // Không chuyển tham số nghiệp vụ CLI cho ASP.NET Core Configuration.
 var builder = WebApplication.CreateBuilder(cliMode || args.Length == 0 ? [] : args[1..]);
+if (!cliMode && Uri.TryCreate(builder.Configuration["urls"], UriKind.Absolute, out var listenUrl)
+    && listenUrl.IsLoopback && !builder.Configuration["urls"]!.Contains(';'))
+{
+    // Local Release runs need the build manifest for generated CSS and fingerprinted assets.
+    builder.WebHost.UseStaticWebAssets();
+}
 SqlTarget target;
 try
 {
